@@ -22,6 +22,7 @@ python3 -m http.server 8000
 
 ## Good to know
 
+- The live camera needs an https address (or localhost). Elsewhere the phone's own camera opens.
 - Progress and photos stay in one browser on one device. Clearing browser data removes them.
 - AI feedback on drawings works only in the version hosted in Claude.
 - Fonts load from Google Fonts, with fallbacks when offline.
