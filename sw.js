@@ -1,7 +1,7 @@
 // Keeps the whole app on the device so it opens without internet.
 // When online, a newer version downloads in the background and shows at the next opening.
-const CACHE = 'rasma-v2';
-const FILES = ['./', 'index.html', 'local.js', 'advanced.js', 'fonts.css', 'manifest.json', 'icon-180.png', 'icon-512.png'];
+const CACHE = 'rasma-v3';
+const FILES = ['./', 'index.html', 'local.js', 'advanced.js', 'tips.js', 'fonts.css', 'manifest.json', 'icon-180.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE)
