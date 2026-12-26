@@ -22,7 +22,7 @@ python3 -m http.server 8000
 ## Files
 
 - `index.html`: the whole app (styles, drawings and code)
-- `advanced.js`: the Advanced lessons (realistic lion, portrait, mosque), stored in a packed form
+- `advanced.js`: the Advanced lessons (eight realistic drawings, such as a lion, an eagle and an old street), stored in a packed form
 - `tips.js`: the Tips & Tricks lessons, stored in the same packed form
 - `local.js`: keeps progress and photos in the browser when the app runs outside Claude
 - `sw.js`: saves the app on the device so it opens offline
