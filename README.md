@@ -7,6 +7,7 @@ A learn-to-draw app for pencil and paper. Lessons are animated, step by step.
 - **Journal:** photos of finished drawings
 - **Voice:** each step is read aloud, using the device's own voices
 - **Check:** photograph the page and compare its lines with the lesson, on the device
+- **Mix and Match:** swipe a head, body and legs into one of 512 characters, then learn to draw it
 - **Build your character:** design a face with sliders, then learn to draw it
 
 ## Run it
