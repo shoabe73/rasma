@@ -23,11 +23,12 @@ button:focus-visible,.file:focus-within,textarea:focus-visible{outline:3px solid
 .second{background:var(--soft);color:var(--ink);padding:14px 18px;display:inline-flex;gap:10px;align-items:center;justify-content:center}
 button:disabled{opacity:.45;cursor:default}
 svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.adv{background:var(--lead);-webkit-mask:var(--pic) center/contain no-repeat;mask:var(--pic) center/contain no-repeat}.tile.off .adv{background:var(--ink)}.kt{stroke-opacity:.8}
 .art{display:block;width:100%;height:100%;fill:none;stroke:var(--lead);stroke-linecap:round;stroke-linejoin:round}
 [hidden]{display:none!important}
 .wrap{max-width:720px;margin:auto;padding-inline:max(18px,env(safe-area-inset-left))}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style><script src="local.js"></script></head><body>
+</style><script src="local.js"></script><script src="advanced.js"></script></head><body>
 
 <style>
 header{background:var(--blue);color:#fff;padding-top:max(10px,env(safe-area-inset-top))}
@@ -87,7 +88,7 @@ nav [aria-current=page]{color:#1d2b9e;background:#fffdf6}
 <style>
 #view{color:#fff}#view .chips button{background:#ffffff24}#view .chips [aria-pressed=true]{background:#fffdf6;color:#2b3fd6}
 #view .bar .main{background:var(--pink);color:#2a0d08}#view .tile{border-color:transparent}
-#view .tile.off{background:#ffffff1f}#view .tile.off .art{stroke:#fff;opacity:.55}#view .tile.off b{color:#fff}
+#view .tile.off{background:#ffffff1f}#view .tile.off .art{stroke:#fff;opacity:.55}#view .tile.off .adv{background:#fff}#view .tile.off b{color:#fff}
 .tile .shr{background:#1d2b9e}.tile.ph>.shr{padding:0 12px;height:46px}.up small{color:var(--mute)}
 .pgs{padding:18px 0 4px}.pgs h2{font-size:24px;margin-bottom:12px;display:flex;gap:8px;align-items:center}
 .lane{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:8px;scrollbar-width:none}.lane::-webkit-scrollbar{display:none}
@@ -347,11 +348,22 @@ function mixed(x){const q=MIX.map((a,i)=>a[x[i]]),[a,b,c]=q;D.mix=[`${b[0]} ${a[
 const X0=[0,5,6];mixed(X0);
 const INTRO=['lines','circles','fish'];
 const PATHS={animals:['Animals','fur,cat,oval,bird,turtle,rabbit,whale,panda,hedgehog,puppy,horse,giraffe,wolf,lion,shark','Fur, feathers and shells'],anime:['Anime','guides,eye,hair,face,chibi,twin,spiky,lips,nose,hand','Eyes, hair and small heroes'],characters:['Characters','expr,robot,shapes,monster,custom,ghost,snowman,penguin,unicorn,dragon,astro','Personality from simple shapes'],cute:['Cute objects','round,cupcake,pattern,cactus,tea,icecream,avocado,donut','Everyday things with faces'],nature:['Nature','sphere,leaf,layers,mushroom,tulip,acorn,strawberry,daisy,rose,tree,mountain','Light, leaves and landscapes']};
+/* Advanced lessons come packed in advanced.js. ADV marks them: they have thousands of thin strokes. */
+const ADV=window.ADVANCED||{};
+const unpack=s=>{const C=Array.from({length:94},(_,i)=>String.fromCharCode(33+i)).filter(c=>!'"\\`<'.includes(c)).join('');let i=0,x=0,y=0;
+  // C, L and Q also occur as digits, so the parser reads a command only where one is due.
+  const num=()=>{let v=C.indexOf(s[i++]);if(v>=45)v=(v-45)*90+C.indexOf(s[i++]);return v%2?-(v+1)/2:v/2},pt=()=>{x+=num();y+=num();return x/10+' '+y/10},out=[];
+  while(i<s.length){let d='M'+pt();while(i<s.length&&s[i]!=' '){const c=s[i++];d+=' '+c+pt();for(let n={L:0,Q:1,C:2}[c];n--;)d+=' '+pt()}i++;out.push(d)}return out};
+for(const id in ADV)D[id]=[ADV[id][0],'subject',ADV[id][1].map(([k,t,p])=>({k,t,p:unpack(p)}))];
+if(D.lion2)PATHS.advanced=['Advanced','lion2,portrait,mosque','Realistic fur, faces and perspective'];
 for(const k in PATHS)PATHS[k][1]=PATHS[k][1].split(',');
 const BONUS={cat:['star','balloon'],eye:['moon','umbrella'],robot:['house','star'],cupcake:['balloon','umbrella'],leaf:['boat','moon'],turtle:['rainbow','butterfly'],chibi:['kite','rocket'],monster:['rocket','butterfly'],cactus:['rainbow','kite'],mushroom:['butterfly','kite']};
 const QUICK=['heart','star','moon','flame','snowflake','castle','butterfly','rocket','umbrella','rainbow','house','kite','boat','car','balloon'], KEYS=Object.keys(PATHS);
-const W={g:1.1,s:2.6,h:1.3};
-const art=(id,guides)=>`<svg class="art" viewBox="0 0 200 200" aria-hidden="true">${D[id][2].map((q,i,a)=>q.k=='g'&&!guides&&a.some(z=>z.k!='g')?'':q.p.map(p=>`<path d="${p}" stroke-width="${W[q.k]}" ${q.k=='g'?'opacity=".45"':''}/>`).join('')).join('')}</svg>`;
+const W={g:1.1,s:2.6,h:1.3,a:1,f:.55,t:.4};
+/* A finished Advanced drawing is painted once and reused as a mask, so lists stay fast. */
+const pics={},pic=id=>pics[id]||=(()=>{const N=480,c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d');x.scale(N/200,N/200);x.lineCap=x.lineJoin='round';
+  for(const q of D[id][2])if(q.k!='g'){x.globalAlpha=q.k=='t'?.8:1;x.lineWidth=W[q.k];for(const p of q.p)x.stroke(new Path2D(p))}return c.toDataURL()})();
+const art=(id,guides)=>ADV[id]&&!guides?`<div class="art adv" aria-hidden="true" style="--pic:url(${pic(id)})"></div>`:`<svg class="art" viewBox="0 0 200 200" aria-hidden="true">${D[id][2].map((q,i,a)=>q.k=='g'&&!guides&&a.some(z=>z.k!='g')?'':q.p.map(p=>`<path d="${p}" stroke-width="${W[q.k]}" ${q.k=='g'?'opacity=".45"':''}/>`).join('')).join('')}</svg>`;
 
 /* ---------- state ---------- */
 let st={path:'',level:'',done:{},all:false,c:{...C0},x:[...X0],onb:0,prof:{},picks:[]}, touched=false, tab='learn', filt='all', entries=[], local=[], dirty={}, synced=false;
@@ -394,7 +406,7 @@ function library(){
   const card=id=>`<div class="pg"><button data-open="${id}" aria-label="Draw ${D[id][0]}">${art(id)}</button><b>${D[id][0]}</b><button class="hrt" data-heart="${id}" aria-pressed="${st.picks.includes(id)}" aria-label="Keep ${D[id][0]} in My picks">${ic('heart')}</button></div>`;
   const pk=st.picks.filter(x=>D[x]),you=[...subjOf(st.path&&PATHS[st.path]?st.path:'animals'),...QUICK].filter(x=>!pk.includes(x)&&!st.done[x]).slice(0,7);
   const sec=(n,a)=>a.length?`<section class="pgs"><h2>${n}</h2><div class="lane">${a.map(card).join('')}</div></section>`:'';
-  return `<div class="wrap"><section class="pgs"><h2>${ic('heart')}My picks</h2><div class="mine">${pk.length?`<div class="lane">${pk.map(card).join('')}</div>`:'<p>Tap a heart on any drawing to keep it here.</p>'}</div></section><section class="pgs"><h2>Make your own</h2><div class="make"><button class="up" data-open="mix"><span class="thumb fd">${art('mix')}</span><span><b>Mix and Match</b><small>Swipe a head, body and legs into one character</small></span></button><button class="up" data-open="custom"><span class="thumb">${art('custom')}</span><span><b>Build your character</b><small>Shape a face with sliders</small></span></button></div></section>${sec('For you',you)}${sec('Quick drawings',QUICK)}${KEYS.map(k=>sec(PATHS[k][0],subjOf(k))).join('')}</div>`;
+  return `<div class="wrap"><section class="pgs"><h2>${ic('heart')}My picks</h2><div class="mine">${pk.length?`<div class="lane">${pk.map(card).join('')}</div>`:'<p>Tap a heart on any drawing to keep it here.</p>'}</div></section><section class="pgs"><h2>Make your own</h2><div class="make"><button class="up" data-open="mix"><span class="thumb fd">${art('mix')}</span><span><b>Mix and Match</b><small>Swipe a head, body and legs into one character</small></span></button><button class="up" data-open="custom"><span class="thumb">${art('custom')}</span><span><b>Build your character</b><small>Shape a face with sliders</small></span></button></div></section>${sec('For you',you)}${ADV.lion2?sec('Advanced',subjOf('advanced')):''}${sec('Quick drawings',QUICK)}${KEYS.filter(k=>k!='advanced').map(k=>sec(PATHS[k][0],subjOf(k))).join('')}</div>`;
 }
 const src=e=>e.url||(/^[\w.-]+$/.test(e.asset||'')?'/_blob/'+e.asset:'');
 const all=()=>[...local,...entries].sort((a,b)=>b.at-a.at);
@@ -473,7 +485,8 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)hush()});ad
 
 /* ---------- check: compares the photo's pencil lines with the lesson's lines, on the device ---------- */
 const upto=(id,n)=>`<svg class="art" viewBox="0 0 200 200" aria-hidden="true">${D[id][2].slice(0,n+1).map(q=>q.p.map(p=>`<path d="${p}" stroke-width="${W[q.k]}" ${q.k=='g'?'opacity=".5"':''}/>`).join('')).join('')}</svg>`;
-const ghostArt=id=>shot.check?upto(id,shot.check.step):art(id);
+const lines=(id,n)=>D[id][2].slice(0,n+1).filter((q,i,a)=>q.k=='a'||!a.some(z=>z.k=='a'));
+const ghostArt=id=>ADV[id]?`<svg class="art" viewBox="0 0 200 200" aria-hidden="true">${lines(id,shot.check?shot.check.step:99).map(q=>`<path d="${q.p.join(' ')}" stroke-width="1.5"/>`).join('')}</svg>`:shot.check?upto(id,shot.check.step):art(id);
 async function compare(blob,id,last){
   const N=240,im=new Image(),u=URL.createObjectURL(blob);im.src=u;await im.decode();URL.revokeObjectURL(u);
   const c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d',{willReadFrequently:true});x.fillStyle='#fff';x.fillRect(0,0,N,N);const k0=N/Math.max(im.naturalWidth,im.naturalHeight);x.drawImage(im,(N-im.naturalWidth*k0)/2,(N-im.naturalHeight*k0)/2,im.naturalWidth*k0,im.naturalHeight*k0);
@@ -486,15 +499,15 @@ async function compare(blob,id,last){
   for(let y=5;y<N-5;y++)for(let a=5;a<N-5;a++)if(F[y*N+a]>T)M[y*N+a]=1;
   const seen=new Uint8Array(N*N);let ink=0;
   for(let i=0;i<N*N;i++)if(M[i]&&!seen[i]){const s=[i],all=[i];seen[i]=1;while(s.length){const j=s.pop();for(const o of[-N-1,-N,-N+1,-1,1,N-1,N,N+1]){const n=j+o;if(n>=0&&n<N*N&&M[n]&&!seen[n]){seen[n]=1;s.push(n);all.push(n)}}}if(all.length<14)all.forEach(j=>M[j]=0);else ink+=all.length}
-  if(ink<N*N*.003)return{none:1}; if(ink>N*N*.3)return{busy:1};
+  if(ink<N*N*.003)return{none:1}; if(ink>N*N*(ADV[id]?.6:.3))return{busy:1};
   const Q=new Float32Array(N*N).fill(99),J=new Int32Array(N*N);for(let i=0;i<N*N;i++)if(M[i]){Q[i]=0;J[i]=i}const mn=(i,j,v)=>{if(Q[j]+v<Q[i]){Q[i]=Q[j]+v;J[i]=J[j]}};
   for(let y=1;y<N-1;y++)for(let a=1;a<N-1;a++){const i=y*N+a;mn(i,i-1,1);mn(i,i-N,1);mn(i,i-N-1,1.41);mn(i,i-N+1,1.41)}
   for(let y=N-2;y>0;y--)for(let a=N-2;a>0;a--){const i=y*N+a;mn(i,i+1,1);mn(i,i+N,1);mn(i,i+N+1,1.41);mn(i,i+N-1,1.41)}
   const inks=[],dir=new Float32Array(N*N);
   for(let i=0;i<N*N;i++)if(M[i]){inks.push(i);const y0=i/N|0,x0=i%N;let n=0,sx=0,sy=0,xx=0,yy=0,xy=0;for(let b=-4;b<=4;b++)for(let a=-4;a<=4;a++){const y=y0+b,z=x0+a;if(y>=0&&z>=0&&y<N&&z<N&&M[y*N+z]){n++;sx+=a;sy+=b;xx+=a*a;yy+=b*b;xy+=a*b}}xx=xx/n-(sx/n)**2;yy=yy/n-(sy/n)**2;xy=xy/n-sx*sy/n/n;const e=Math.hypot(xx-yy,2*xy);dir[i]=e/(xx+yy+.01)>.45?Math.atan2(2*xy,xx-yy)/2:9}
-  const steps=D[id][2].slice(0,last+1),kind=['s','g','h'].find(q=>steps.some(z=>z.k==q)),strokes=[];
+  const steps=D[id][2].slice(0,last+1),kind=['s','a','g','h'].find(q=>steps.some(z=>z.k==q)),strokes=[];
   steps.forEach((q,i)=>{if(q.k==kind)q.p.forEach(p=>{const e=document.createElementNS('http://www.w3.org/2000/svg','path');e.setAttribute('d',p);const L=e.getTotalLength(),n=Math.max(3,Math.round(L/3)),pt=[];for(let j=0;j<=n;j++){const z=e.getPointAtLength(L*j/n);pt.push([(z.x-100)*N/200,(z.y-100)*N/200])}pt.forEach((z,j)=>{const a=pt[Math.max(0,j-1)],b=pt[Math.min(n,j+1)];z[2]=Math.atan2(b[1]-a[1],b[0]-a[0])});strokes.push({i,p,pt})})});
-  const whole=[];D[id][2].forEach(q=>q.p.forEach(p=>{const e=document.createElementNS('http://www.w3.org/2000/svg','path');e.setAttribute('d',p);const L=e.getTotalLength(),n=Math.ceil(L/2.5);for(let j=0;j<=n;j++){const z=e.getPointAtLength(L*j/n);whole.push([(z.x-100)*N/200,(z.y-100)*N/200])}}));
+  const whole=[],step=ADV[id]?6:2.5,cells=new Set();D[id][2].forEach(q=>q.p.forEach(p=>{const e=document.createElementNS('http://www.w3.org/2000/svg','path');e.setAttribute('d',p);const L=e.getTotalLength(),n=Math.ceil(L/step);for(let j=0;j<=n;j++){const z=e.getPointAtLength(L*j/n);if(ADV[id]){const c=(z.x/2|0)*1000+(z.y/2|0);if(cells.has(c))continue;cells.add(c)}whole.push([(z.x-100)*N/200,(z.y-100)*N/200])}}));
   const pts=strokes.flatMap(z=>z.pt),near=(p,[s,r,tx,ty])=>{const C=Math.cos(r)*s,S=Math.sin(r)*s,a=Math.round(N/2+C*p[0]-S*p[1]+tx),y=Math.round(N/2+S*p[0]+C*p[1]+ty);if(a<0||y<0||a>=N||y>=N)return 20;const i=y*N+a,q=Q[i];if(q>=20)return 20;const o=dir[J[i]];return o==9?q:Math.min(20,q+(Math.abs(Math.sin(o-p[2]-r))>.6?7:0))};
   const cost=(t,L)=>{let v=0;for(const p of L)v+=near(p,t);return v/L.length+Math.abs(Math.log(t[0]))*2+Math.abs(t[1])*2+Math.hypot(t[2],t[3])*.012};
   const few=pts.filter((_,i)=>i%Math.max(1,Math.round(pts.length/110))==0),top=[];
@@ -533,7 +546,7 @@ const guides=()=>document.querySelectorAll('#board .kg').forEach(e=>e.setAttribu
 function ctl(){const last=P.i==D[P.id][2].length-1,end=P.at>=P.len;$('#ctl').innerHTML=`<button id="prev" aria-label="Previous step" ${P.i?'':'disabled'}>${ic('back')}</button><button id="pp" aria-label="${end?'Replay step':P.play?'Pause':'Play'}">${ic(end?'again':P.play?'pause':'go')}</button><button id="speed" aria-label="Drawing speed">${P.speed}x</button><span></span><button class="main" id="next">${last?ic('check')+'I drew it':'Next step'}</button>`}
 function paint(){let a=P.at,tip=null;for(const {e,l} of P.seg){const d=Math.max(0,Math.min(l,a));e.style.strokeDasharray=d>=l?'none':`${d} ${l+5}`;e.style.visibility=d>0?'visible':'hidden';if(a>0&&a<l)tip=e.getPointAtLength(d);a-=l}
   const p=$('#pen');if(tip){p.removeAttribute('hidden');p.style.display='';p.setAttribute('transform',`translate(${tip.x} ${tip.y})`)}else p.style.display='none'}
-function loop(){cancelAnimationFrame(raf);let t0=0;const f=t=>{if(!P||!P.play)return;const dt=t0?Math.min(50,t-t0):0;t0=t;P.at+=dt*.075*P.speed*Math.max(1,P.len/420);paint();if(P.at>=P.len){P.play=false;ctl();return}raf=requestAnimationFrame(f)};if(P.at>=P.len){P.play=false;ctl()}else raf=requestAnimationFrame(f)}
+function loop(){cancelAnimationFrame(raf);let t0=0;const f=t=>{if(!P||!P.play)return;const dt=t0?Math.min(50,t-t0):0;t0=t;P.at+=dt*.075*P.speed*Math.max(1,P.len/(ADV[P.id]?1500:420));paint();if(P.at>=P.len){P.play=false;ctl();return}raf=requestAnimationFrame(f)};if(P.at>=P.len){P.play=false;ctl()}else raf=requestAnimationFrame(f)}
 $('#play').addEventListener('close',()=>{cancelAnimationFrame(raf);hush();P=null;shot.check=null});
 $('#play').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!P)return;const id=b.id;
   if(id=='close')$('#play').close();
@@ -591,7 +604,7 @@ async function del(b){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap ag
   const id=b.dataset.del,e=all().find(x=>x.id==id);b.disabled=true;try{if(e.asset){await col.doc(id).delete();await assets?.delete(e.asset).catch(()=>{})}local=local.filter(x=>x.id!=id);entries=entries.filter(x=>x.id!=id);$('#pop').close();render()}catch{b.disabled=false;toast('Could not delete it. Try again.')}}
 
 /* ---------- sheets ---------- */
-const picks=()=>KEYS.map(k=>{const a=PATHS[k][1];return `<button class="pick" data-path="${k}" aria-pressed="${st.path==k}"><span class="thumb">${art(a[3])}</span><span><b>${PATHS[k][0]}</b><small>${PATHS[k][2]}. ${a.filter(x=>st.done[x]).length} of ${a.length} done</small></span></button>`}).join('');
+const picks=()=>KEYS.map(k=>{const a=PATHS[k][1];return `<button class="pick" data-path="${k}" aria-pressed="${st.path==k}"><span class="thumb">${art(a[3]||a[0])}</span><span><b>${PATHS[k][0]}</b><small>${PATHS[k][2]}. ${a.filter(x=>st.done[x]).length} of ${a.length} done</small></span></button>`}).join('');
 const paths=()=>pop(st.path?'Switch path':'What do you want to draw?',`<div class="stack">${picks()}</div>`);
 const level=()=>pop('How much have you drawn?',`<div class="stack">${[['new','I am just starting','Begin with lines and circles'],['some','I draw sometimes','Skip the warm-ups, start with the fish'],['sure','I draw often','Go straight to your path']].map(([k,a,b])=>`<button class="pick" data-level="${k}"><span style="padding:6px 8px"><b>${a}</b><small>${b}</small></span></button>`).join('')}</div>`);
 const settings=()=>{const n=Object.keys(st.done).length;pop('Profile',`<div class="stack"><div class="who"><span>${avatar(st.prof.av)}</span><div>${sig()||'<b>No name yet</b>'}</div></div><p>${n} lesson${n==1?'':'s'} finished, ${all().length} drawing${all().length==1?'':'s'} in your Journal.</p><button class="pick" id="unlock" aria-pressed="${!!st.all}"><span style="padding:6px 8px"><b>Unlock every lesson</b><small>${st.all?'On. Draw in any order':'Off. Lessons open one by one'}</small></span></button><button class="second" data-switch="1">${ic('swap')}Switch path</button><button class="second" id="edit">Edit name, signature and avatar</button><button class="second" id="redo">Run setup again</button><button class="second" id="reset">Restart progress</button><p class="hint">Restarting keeps your Journal. Photos stay in this browser on this device. Clearing browser data removes them. Lessons, the Journal and the camera work offline.</p><p class="hint">Designed by Dr. Wael Shoabe • Built with Claude</p><claude-share hidden><button class="second" style="width:100%">Share this app</button></claude-share></div>`)};
