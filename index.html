@@ -309,7 +309,7 @@ const unpack=s=>{const C=Array.from({length:94},(_,i)=>String.fromCharCode(33+i)
   const num=()=>{let v=C.indexOf(s[i++]);if(v>=45)v=(v-45)*90+C.indexOf(s[i++]);return v%2?-(v+1)/2:v/2},pt=()=>{x+=num();y+=num();return x/10+' '+y/10},out=[];
   while(i<s.length){let d='M'+pt();while(i<s.length&&s[i]!=' '){const c=s[i++];d+=' '+c+pt();for(let n={L:0,Q:1,C:2}[c];n--;)d+=' '+pt()}i++;out.push(d)}return out};
 for(const id in ADV)D[id]=[ADV[id][0],'subject',ADV[id][1].map(([k,t,p])=>({k,t,p:unpack(p)}))];
-if(D.lion2)PATHS.advanced=['Advanced','lion2,portrait,mosque','Realistic fur, faces and perspective'];
+if(D.lion2)PATHS.advanced=['Advanced',Object.keys(ADV).join(),'Realistic fur, faces and perspective'];
 for(const k in PATHS)PATHS[k][1]=PATHS[k][1].split(',');
 const BONUS={cat:['star','balloon'],eye:['moon','umbrella'],robot:['house','star'],cupcake:['balloon','umbrella'],leaf:['boat','moon'],turtle:['rainbow','butterfly'],chibi:['kite','rocket'],monster:['rocket','butterfly'],cactus:['rainbow','kite'],mushroom:['butterfly','kite']};
 const QUICK=['heart','star','moon','flame','snowflake','castle','butterfly','rocket','umbrella','rainbow','house','kite','boat','car','balloon'], KEYS=Object.keys(PATHS);
@@ -422,6 +422,8 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)hush()});ad
 const upto=(id,n)=>`<svg class="art" viewBox="0 0 200 200" aria-hidden="true">${D[id][2].slice(0,n+1).map(q=>q.p.map(p=>`<path d="${p}" stroke-width="${W[q.k]}" ${q.k=='g'?'opacity=".5"':''}/>`).join('')).join('')}</svg>`;
 const lines=(id,n)=>D[id][2].slice(0,n+1).filter((q,i,a)=>q.k=='a'||!a.some(z=>z.k=='a'));
 const ghostArt=id=>ADV[id]?`<svg class="art" viewBox="0 0 200 200" aria-hidden="true">${lines(id,shot.check?shot.check.step:99).map(q=>`<path d="${q.p.join(' ')}" stroke-width="1.5"/>`).join('')}</svg>`:shot.check?upto(id,shot.check.step):art(id);
+/* How alike two dark-and-light maps are: 1 the same, 0 unrelated. */
+const match=(a,b)=>{const m=v=>v.reduce((x,y)=>x+y,0)/v.length,p=m(a),q=m(b);let s=0,u=0,v=0;a.forEach((x,i)=>{s+=(x-p)*(b[i]-q);u+=(x-p)**2;v+=(b[i]-q)**2});return s/Math.sqrt(u*v||1)};
 async function compare(blob,id,last){
   const N=240,im=new Image(),u=URL.createObjectURL(blob);im.src=u;await im.decode();URL.revokeObjectURL(u);
   const c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d',{willReadFrequently:true});x.fillStyle='#fff';x.fillRect(0,0,N,N);const k0=N/Math.max(im.naturalWidth,im.naturalHeight);x.drawImage(im,(N-im.naturalWidth*k0)/2,(N-im.naturalHeight*k0)/2,im.naturalWidth*k0,im.naturalHeight*k0);
@@ -432,6 +434,14 @@ async function compare(blob,id,last){
   for(let y=0;y<N;y++)for(let a=0;a<N;a++){const x0=Math.max(0,a-w),x1=Math.min(N,a+w+1),y0=Math.max(0,y-w),y1=Math.min(N,y+w+1);F[y*N+a]=(I[y1*(N+1)+x1]-I[y0*(N+1)+x1]-I[y1*(N+1)+x0]+I[y0*(N+1)+x0])/((x1-x0)*(y1-y0))-g[y*N+a]}
   const ab=Float32Array.from(F,Math.abs).sort(),T=Math.max(9,ab[N*N>>1]*4.5),M=new Uint8Array(N*N);
   for(let y=5;y<N-5;y++)for(let a=5;a<N-5;a++)if(F[y*N+a]>T)M[y*N+a]=1;
+  const dark=new Float32Array(N*N);
+  if(ADV[id]){ // Solid shading has no thin lines to find, so measure how dark it is next to the paper around it.
+    const K=6,U=N/K,hi=[],pap=[];for(let b=0;b<K;b++)for(let a=0;a<K;a++){const v=[];for(let y=b*U;y<b*U+U;y+=2)for(let z=a*U;z<a*U+U;z+=2)v.push(g[y*N+z]);v.sort((p,q)=>p-q);hi.push(v[v.length*.93|0])}
+    for(let b=0;b<K;b++)for(let a=0;a<K;a++){let m=0;for(let y=Math.max(0,b-1);y<=Math.min(K-1,b+1);y++)for(let z=Math.max(0,a-1);z<=Math.min(K-1,a+1);z++)m=Math.max(m,hi[y*K+z]-(y==b&&z==a?0:8));pap.push(m)}
+    for(let y=0;y<N;y++)for(let z=0;z<N;z++){const v=Math.min(K-1,Math.max(0,y/U-.5)),h=Math.min(K-1,Math.max(0,z/U-.5)),b=Math.min(K-2,v|0),a=Math.min(K-2,h|0),f=v-b,e=h-a,w=(pap[b*K+a]*(1-e)+pap[b*K+a+1]*e)*(1-f)+(pap[b*K+K+a]*(1-e)+pap[b*K+K+a+1]*e)*f,q=(w-g[y*N+z])/w;dark[y*N+z]=q<.1?0:q}
+    const edge=[];for(let i=0;i<N;i++)edge.push(i,N*N-N+i,i*N,i*N+N-1);while(edge.length){const i=edge.pop();if(dark[i]<.3)continue;dark[i]=0;M[i]=0;if(i%N)edge.push(i-1);if(i%N<N-1)edge.push(i+1);if(i>=N)edge.push(i-N);if(i<N*N-N)edge.push(i+N)}
+    const deep=dark.filter(v=>v).sort(),lim=Math.max(.15,Math.min(.35,(deep[deep.length*.9|0]||0)*.6));for(let i=0;i<N*N;i++)if(dark[i]>lim)M[i]=1; // faint pencil counts too
+  }
   const seen=new Uint8Array(N*N);let ink=0;
   for(let i=0;i<N*N;i++)if(M[i]&&!seen[i]){const s=[i],all=[i];seen[i]=1;while(s.length){const j=s.pop();for(const o of[-N-1,-N,-N+1,-1,1,N-1,N,N+1]){const n=j+o;if(n>=0&&n<N*N&&M[n]&&!seen[n]){seen[n]=1;s.push(n);all.push(n)}}}if(all.length<14)all.forEach(j=>M[j]=0);else ink+=all.length}
   if(ink<N*N*.003)return{none:1}; if(ink>N*N*(ADV[id]?.6:.3))return{busy:1};
@@ -451,7 +461,18 @@ async function compare(blob,id,last){
   const grade=t=>{let hit=0;const ok=strokes.map(z=>{const n=z.pt.filter(p=>near(p,t)<=tol).length;hit+=n;return n/z.pt.length>=.6});
     const B=new Uint8Array(N*N),C=Math.cos(t[1])*t[0],S=Math.sin(t[1])*t[0];for(const p of whole){const a=Math.round(N/2+C*p[0]-S*p[1]+t[2]),y=Math.round(N/2+S*p[0]+C*p[1]+t[3]);for(let b=-6;b<=6;b++)for(let c=-6;c<=6;c++){const yy=y+b,xx=a+c;if(b*b+c*c<=36&&yy>=0&&xx>=0&&yy<N&&xx<N)B[yy*N+xx]=1}}
     let e=0;for(const i of inks)e+=B[i];const cov=hit/pts.length,own=e/inks.length;return{ok,score:cov*Math.min(1,own/.85)**1.5}};
-  let best=null;for(let [,t] of top){let v=cost(t,pts);for(const f of[1,.5,.25,.12]){let go=1;while(go){go=0;for(const [j,e] of[[0,.05],[1,.06],[2,4],[3,4]])for(const q of[-1,1]){const n=[...t];n[j]+=q*e*f;if(n[0]<.45||n[0]>1.6||Math.abs(n[1])>.4)continue;const z=cost(n,pts);if(z<v-1e-4){v=z;t=n;go=1}}}}const m=grade(t);if(!best||m.score>best.score)best={...m,t}}
+  /* Dense shading lies near any line, so Advanced drawings also compare where the dark and empty areas are. */
+  const G=48,area=ADV[id]&&[steps,steps.filter(z=>z.k!='t'),steps.filter(z=>z.k!='t'&&z.k!='f')].map(l=>{const c=document.createElement('canvas');c.width=c.height=400;const x=c.getContext('2d');x.scale(2,2);x.lineCap='round';l.forEach(z=>{if(z.k!='g'){x.lineWidth=W[z.k];x.stroke(new Path2D(z.p.join(' ')))}});return c});
+  const soft=(a,n)=>{for(;n--;)for(const o of[1,G]){const b=a.slice();for(let i=G;i<G*G-G;i++)a[i]=(b[i-o]+2*b[i]+b[i+o])/4}return a},small=document.createElement('canvas');small.width=small.height=G;const sx=small.getContext('2d',{willReadFrequently:true});sx.imageSmoothingQuality='high';
+  const shade=(c,[s,r,tx,ty],n)=>{const k=G/N;sx.setTransform(1,0,0,1,0,0);sx.clearRect(0,0,G,G);sx.translate(G/2+tx*k,G/2+ty*k);sx.rotate(r);sx.scale(s,s);sx.drawImage(c,-G/2,-G/2,G,G);const e=sx.getImageData(0,0,G,G).data,a=new Float32Array(G*G);for(let i=0;i<G*G;i++)a[i]=e[i*4+3];return soft(a,n)};
+  const photo=new Float32Array(G*G);for(let i=0;i<N*N;i++)photo[((i/N|0)*G/N|0)*G+((i%N)*G/N|0)]+=dark[i];
+  const P2=soft(photo.slice(),2);
+  if(area){const wide=[];for(const c of[area[0],area[2]])for(const s of[.6,.7,.8,.9,1,1.1,1.22,1.35])for(const r of[-.24,-.12,0,.12,.24]){const A=shade(c,[s,r,0,0],2),l=[];let m=0,q=0;for(let i=0;i<G*G;i++)if(A[i]>1){l.push(i);m+=A[i];q+=A[i]*A[i]}
+      let pm=0,pq=0;for(const v of P2){pm+=v;pq+=v*v}pm/=G*G;const sd=Math.sqrt((q-m*m/G/G)*(pq-pm*pm*G*G));
+      for(let ty=-11;ty<=11;ty++)for(let tx=-11;tx<=11;tx++){let v=0;for(const i of l){const y=(i/G|0)+ty,z=i%G+tx;if(y>=0&&z>=0&&y<G&&z<G)v+=A[i]*P2[y*G+z]}wide.push([(v-m*pm)/sd,[s,r,tx*N/G,ty*N/G]])}}
+    wide.sort((a,b)=>b[0]-a[0]);const got=[];for(const z of wide){if(got.length>4)break;if(!got.some(([,t])=>Math.abs(t[0]-z[1][0])<.12&&Math.abs(t[1]-z[1][1])<.13&&Math.hypot(t[2]-z[1][2],t[3]-z[1][3])<9))got.push(z)}top.push(...got)}
+  const P1=soft(photo.slice(),1),alike=t=>Math.max(...area.map((c,i)=>Math.max(0,Math.min(1,(match(shade(c,t,1),P1)-.62)/.2))*(i?.85:1))); // Without the shading, at most 85%.
+  let best=null;for(let [,t] of top){let v=cost(t,pts);for(const f of[1,.5,.25,.12]){let go=1;while(go){go=0;for(const [j,e] of[[0,.05],[1,.06],[2,4],[3,4]])for(const q of[-1,1]){const n=[...t];n[j]+=q*e*f;if(n[0]<.45||n[0]>1.6||Math.abs(n[1])>.4)continue;const z=cost(n,pts);if(z<v-1e-4){v=z;t=n;go=1}}}}const m=grade(t);if(area)m.score*=alike(t);if(!best||m.score>best.score)best={...m,t}}
   strokes.forEach((z,i)=>z.ok=best.ok[i]);
   return{pct:Math.round(100*Math.max(0,Math.min(1,(best.score-.25)/.68))),strokes,t:best.t,N}
 }
