@@ -72,4 +72,13 @@ if (!window.claude) {
     }
   };
   window.claude = { use: async name => parts[name] || null };
+
+  // Save the app itself for offline use, and ask the browser not to clear the saved drawings.
+  navigator.storage?.persist?.().catch(() => {});
+  if ('serviceWorker' in navigator) {
+    const first = !navigator.serviceWorker.controller;
+    navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(() => {
+      if (first) dispatchEvent(new Event('rasma-offline-ready'));
+    }).catch(() => {});
+  }
 }

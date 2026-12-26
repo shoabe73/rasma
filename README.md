@@ -19,12 +19,16 @@ python3 -m http.server 8000
 
 - `index.html`: the whole app (styles, drawings and code)
 - `local.js`: keeps progress and photos in the browser when the app runs outside Claude
+- `sw.js`: saves the app on the device so it opens offline
+- `fonts.css`: the fonts, stored inside the file
+- `manifest.json`, `icon-180.png`, `icon-512.png`: name and icon for the Home Screen
 
 ## Good to know
 
 - The live camera needs an https address (or localhost). Elsewhere the phone's own camera opens.
 - Progress and photos stay in one browser on one device. Clearing browser data removes them.
 - AI feedback on drawings works only in the version hosted in Claude.
-- Fonts load from Google Fonts, with fallbacks when offline.
+- After the first visit online, everything works offline.
+- The Home Screen app and Safari keep separate progress and photos on iPhone.
 
 Designed by Dr. Wael Shoabe • Built with Claude
