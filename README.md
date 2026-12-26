@@ -5,6 +5,8 @@ A learn-to-draw app for pencil and paper. Lessons are animated, step by step.
 - **Playground:** picks, suggestions and every drawing
 - **Learn:** a lesson map for Animals, Anime, Characters, Cute objects and Nature
 - **Journal:** photos of finished drawings
+- **Voice:** each step is read aloud, using the device's own voices
+- **Check:** photograph the page and compare its lines with the lesson, on the device
 - **Build your character:** design a face with sliders, then learn to draw it
 
 ## Run it
