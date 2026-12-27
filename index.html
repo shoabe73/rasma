@@ -97,7 +97,7 @@ nav [aria-current=page]{color:#1d2b9e;background:#fffdf6}
 .pg>button:first-child{width:100%;height:100%;padding:12px 12px 34px;border-radius:20px;display:block}
 .pg::after{content:"";position:absolute;inset:55% 0 0;background:linear-gradient(#1d2b9e00,#1d2b9ee6 75%);pointer-events:none}
 .pg b{position:absolute;left:12px;right:12px;bottom:9px;color:#fff;font:700 18px/1.1 Gabarito,sans-serif;z-index:1;pointer-events:none;text-align:start}
-.hard{position:absolute;top:10px;left:10px;z-index:2;padding:3px 9px;border-radius:12px;background:var(--pink);color:#1c1f33;font:700 14px/1.3 Gabarito,sans-serif;pointer-events:none}.hrt{position:absolute;top:2px;right:2px;z-index:2;color:#2b3fd6;display:grid;place-items:center}.hrt[aria-pressed=true] .i{fill:var(--pink);stroke:var(--pink)}
+.mk{position:absolute;top:10px;left:10px;z-index:2;display:flex;gap:6px;pointer-events:none}.mk i{font-style:normal}.ok{width:28px;height:28px;border-radius:50%;background:#0a7a5a;color:#fff;display:grid;place-items:center}.ok .i{width:17px;height:17px}.fresh{margin-top:10px}.nxt{margin:0 0 14px;width:100%;text-align:start}.stack .nxt{margin:0;padding:8px 12px;border:2px solid var(--line)}.nxt b{font:700 18px/1.2 Gabarito,sans-serif;display:block}.hard{padding:3px 9px;border-radius:12px;background:var(--pink);color:#1c1f33;font:700 14px/1.6 Gabarito,sans-serif}.hrt{position:absolute;top:2px;right:2px;z-index:2;color:#2b3fd6;display:grid;place-items:center}.hrt[aria-pressed=true] .i{fill:var(--pink);stroke:var(--pink)}
 .tips{background:#1d2b9e;border-radius:22px;padding:18px 14px 8px;margin-top:18px}.tips h2{margin-bottom:4px}.tips p{margin-bottom:12px;color:#ccd3ff}.tips .pg{aspect-ratio:auto}.tips .pg>button:first-child{height:auto;aspect-ratio:1;padding:12px 12px 0}.tips .pg::after{content:none}.tips .pg b{position:static;display:block;color:var(--lead);padding:8px 12px 14px}.tips small{display:block;font:500 14px/1.25 Figtree,sans-serif;margin-top:4px}
 .sig{font-size:34px;line-height:1.35}
 @media (orientation:landscape) and (min-width:640px){
@@ -372,7 +372,7 @@ const pics={},pic=id=>pics[id]||=(()=>{const N=480,c=document.createElement('can
 const art=(id,guides)=>DENSE[id]&&!guides?`<div class="art adv" aria-hidden="true" style="--pic:url(${pic(id)})"></div>`:`<svg class="art" viewBox="0 0 200 200" aria-hidden="true">${D[id][2].map((q,i,a)=>q.k=='g'&&!guides&&a.some(z=>z.k!='g')?'':q.p.map(p=>`<path d="${p}" stroke-width="${W[q.k]}" ${q.k=='g'?'opacity=".45"':''}/>`).join('')).join('')}</svg>`;
 
 /* ---------- state ---------- */
-let st={path:'',level:'',done:{},all:false,c:{...C0},x:[...X0],onb:0,prof:{},picks:[]}, touched=false, tab='learn', filt='all', entries=[], local=[], dirty={}, synced=false;
+let st={path:'',level:'',done:{},all:false,c:{...C0},x:[...X0],onb:0,prof:{},picks:[],at:{}}, touched=false, tab='learn', filt='all', entries=[], local=[], dirty={}, synced=false;
 let ob=null;
 let db,dl,assets,sample,uid,col,canSee=false;
 try{Object.assign(st,JSON.parse(localStorage.rasma||'{}'))}catch{}
@@ -409,7 +409,7 @@ function learn(){
 }
 const subjOf=k=>PATHS[k][1].filter(x=>D[x][1]!='skill');
 function library(){
-  const card=id=>`<div class="pg"><button data-open="${id}" aria-label="Draw ${D[id][0]}${ADV[id]?', hard':''}">${art(id)}</button>${ADV[id]?'<span class="hard" aria-hidden="true">Hard</span>':''}<b>${D[id][0]}${TIPS[id]?`<small>${TIPS[id][1]}</small>`:''}</b><button class="hrt" data-heart="${id}" aria-pressed="${st.picks.includes(id)}" aria-label="Keep ${D[id][0]} in My picks">${ic('heart')}</button></div>`;
+  const card=id=>`<div class="pg"><button data-open="${id}" aria-label="Draw ${D[id][0]}${ADV[id]?', hard':''}${st.done[id]?', done':''}">${art(id)}</button><span class="mk" aria-hidden="true">${st.done[id]?`<i class="ok">${ic('check')}</i>`:''}${ADV[id]?'<i class="hard">Hard</i>':''}</span><b>${D[id][0]}${TIPS[id]?`<small>${TIPS[id][1]}</small>`:''}</b><button class="hrt" data-heart="${id}" aria-pressed="${st.picks.includes(id)}" aria-label="Keep ${D[id][0]} in My picks">${ic('heart')}</button></div>`;
   const tips=Object.keys(TIPS),pk=st.picks.filter(x=>D[x]),you=[...subjOf(st.path&&PATHS[st.path]?st.path:'animals'),...QUICK].filter(x=>!pk.includes(x)&&!st.done[x]).slice(0,7);
   const sec=(n,a)=>a.length?`<section class="pgs"><h2>${n}</h2><div class="lane">${a.map(card).join('')}</div></section>`:'';
   return `<div class="wrap"><section class="pgs"><h2>${ic('heart')}My picks</h2><div class="mine">${pk.length?`<div class="lane">${pk.map(card).join('')}</div>`:'<p>Tap a heart on any drawing to keep it here.</p>'}</div></section><section class="pgs"><h2>Make your own</h2><div class="make"><button class="up" data-open="mix"><span class="thumb fd">${art('mix')}</span><span><b>Mix and Match</b><small>Swipe a head, body and legs into one character</small></span></button><button class="up" data-open="custom"><span class="thumb">${art('custom')}</span><span><b>Build your character</b><small>Shape a face with sliders</small></span></button></div></section>${sec('For you',you)}${tips.length?`<section class="pgs tips"><h2>Tips & Tricks</h2><p>Each short lesson teaches one trick.</p><div class="lane">${tips.map(card).join('')}</div></section>`:''}${ADV.lion2?sec('Advanced',subjOf('advanced')):''}${sec('Quick drawings',QUICK)}${KEYS.filter(k=>k!='advanced').map(k=>sec(PATHS[k][0],subjOf(k))).join('')}</div>`;
@@ -434,13 +434,17 @@ let noCam=!navigator.mediaDevices?.getUserMedia,strm=null;
 const shots=()=>(noCam?pickBtn('Take photo','main',1):`<button class="main" data-cam>${ic('cam')}Take photo</button>`)+pickBtn('Choose from photos','second',0);
 const addBtn=(t,c,id='')=>`<button class="${c}" data-add="${id}">${ic('cam')}${t}</button>`;
 const addPhoto=(id,msg)=>{shot.lesson=id||null;pop(id?D[id][0]:'Add a drawing',`<div class="stack"><p>${msg||'Lay the page flat in good light and hold the phone straight above it.'}</p>${shots()}</div>`)};
+/* What to draw after this one: the next lesson in Learn, or an undrawn picture of the same kind. */
+const after=id=>{const free=x=>x!=id&&!st.done[x]&&x!='custom'&&x!='mix'&&D[x],k=KEYS.find(k=>PATHS[k][1].includes(id));
+  return (QUICK.includes(id)?QUICK:TIPS[id]?Object.keys(TIPS):k?subjOf(k):subjOf(st.path&&PATHS[st.path]?st.path:'animals')).find(free)||[...subjOf('animals'),...QUICK].find(free)};
+const nextCard=x=>x?`<button class="up nxt" data-open="${x}"><span class="thumb">${art(x)}</span><span><b>${D[x][0]}</b><small>Draw this next, ${D[x][2].length} steps</small></span></button>`:'';
 function journal(){
   const a=all(),own=k=>k=='all'||k=='quick'?null:k=='characters'?[...PATHS[k][1],'mix']:PATHS[k][1],subj=[...new Set(jf=='all'?['fish',...KEYS.flatMap(own)]:own(jf))].filter(x=>D[x][1]!='skill');
   const mine=a.filter(e=>jf=='all'||own(jf).includes(e.lesson)),q=seq(),at=q.indexOf(next());
   const photoTile=e=>`<div class="tile ph"><b>${esc(e.title)}</b><button data-entry="${esc(e.id)}" aria-label="Open ${esc(e.title)}"><img src="${esc(src(e))}" alt=""></button>${dl?`<button class="shr" data-keep="${esc(e.id)}">Save photo${ic('save')}</button>`:''}</div>`;
   const slot=id=>{if(st.done[id])return `<div class="tile"><b>${D[id][0]}</b><button data-add="${id}" aria-label="Add your photo of ${D[id][0]}">${art(id)}<span class="badge" style="right:8px;bottom:8px">${ic('cam')}</span></button></div>`;
     const i=q.indexOf(id),can=st.all||i<=at&&i>=0||introDone()&&i<0;return `<div class="tile off"><b>${D[id][0]}</b><button data-${can?'open="'+id+'"':'need="'+(i<0?q.slice(0,3).filter(x=>!st.done[x]).length:i-at)+'"'} aria-label="${D[id][0]}, not drawn yet">${art(id)}</button></div>`};
-  return `<div class="wrap"><div class="chips">${[['all','All'],...KEYS.map(k=>[k,PATHS[k][0]])].map(([k,n])=>`<button data-jf="${k}" aria-pressed="${jf==k}">${n}</button>`).join('')}</div><div class="bar" style="padding-top:0"><span>${mine.length?mine.length+' saved':'Faded drawings are waiting for you'}</span>${addBtn('Add a drawing','main')}</div><div class="grid">${mine.map(photoTile).join('')}${subj.filter(x=>!mine.some(e=>e.lesson==x)).sort((x,y)=>(st.done[y]||0)-(st.done[x]||0)).map(slot).join('')}</div></div>`;
+  return `<div class="wrap"><div class="chips">${[['all','All'],...KEYS.map(k=>[k,PATHS[k][0]])].map(([k,n])=>`<button data-jf="${k}" aria-pressed="${jf==k}">${n}</button>`).join('')}</div><div class="bar" style="padding-top:0"><span>${mine.length?mine.length+' saved':'Faded drawings are waiting for you'}</span>${addBtn('Add a drawing','main')}</div>${mine.length&&jf=='all'?nextCard(after(mine[0].lesson)):''}<div class="grid">${mine.map(photoTile).join('')}${subj.filter(x=>!mine.some(e=>e.lesson==x)).sort((x,y)=>(st.done[y]||0)-(st.done[x]||0)).map(slot).join('')}</div></div>`;
 }
 let jf='all';
 async function signed(b){if(!st.prof.name)return b;const im=new Image();im.src=URL.createObjectURL(b);await im.decode();const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const x=c.getContext('2d');x.drawImage(im,0,0);const z=c.width*.075;x.font=`${z}px ${sigf(st.prof.sig)}`;x.textAlign='right';x.lineWidth=z*.14;x.lineJoin='round';x.strokeStyle='#fffdf6';x.fillStyle='#1c1f33';const a=[st.prof.name,c.width*.95,c.height*.95];x.strokeText(...a);x.fillText(...a);return new Promise(k=>c.toBlob(k,'image/jpeg',.9))}
@@ -525,37 +529,50 @@ async function compare(blob,id,last){
   for(let i=0;i<N*N;i++)if(M[i]){inks.push(i);const y0=i/N|0,x0=i%N;let n=0,sx=0,sy=0,xx=0,yy=0,xy=0;for(let b=-4;b<=4;b++)for(let a=-4;a<=4;a++){const y=y0+b,z=x0+a;if(y>=0&&z>=0&&y<N&&z<N&&M[y*N+z]){n++;sx+=a;sy+=b;xx+=a*a;yy+=b*b;xy+=a*b}}xx=xx/n-(sx/n)**2;yy=yy/n-(sy/n)**2;xy=xy/n-sx*sy/n/n;const e=Math.hypot(xx-yy,2*xy);dir[i]=e/(xx+yy+.01)>.45?Math.atan2(2*xy,xx-yy)/2:9}
   const steps=D[id][2].slice(0,last+1),kind=['s','a','g','h'].find(q=>steps.some(z=>z.k==q)),strokes=[];
   steps.forEach((q,i)=>{if(q.k==kind||TIPS[id]&&kind=='s'&&q.k=='a')q.p.forEach(p=>{const e=document.createElementNS('http://www.w3.org/2000/svg','path');e.setAttribute('d',p);const L=e.getTotalLength(),n=Math.max(3,Math.round(L/3)),pt=[];for(let j=0;j<=n;j++){const z=e.getPointAtLength(L*j/n);pt.push([(z.x-100)*N/200,(z.y-100)*N/200])}pt.forEach((z,j)=>{const a=pt[Math.max(0,j-1)],b=pt[Math.min(n,j+1)];z[2]=Math.atan2(b[1]-a[1],b[0]-a[0])});strokes.push({i,p,pt})})});
-  const whole=[],step=DENSE[id]?6:2.5,cells=new Set();D[id][2].forEach(q=>q.p.forEach(p=>{const e=document.createElementNS('http://www.w3.org/2000/svg','path');e.setAttribute('d',p);const L=e.getTotalLength(),n=Math.ceil(L/step);for(let j=0;j<=n;j++){const z=e.getPointAtLength(L*j/n);if(DENSE[id]){const c=(z.x/2|0)*1000+(z.y/2|0);if(cells.has(c))continue;cells.add(c)}whole.push([(z.x-100)*N/200,(z.y-100)*N/200])}}));
+  const whole=[],step=DENSE[id]?6:2.5,cells=new Set();D[id][2].forEach((q,k)=>q.p.forEach(p=>{const e=document.createElementNS('http://www.w3.org/2000/svg','path');e.setAttribute('d',p);const L=e.getTotalLength(),n=Math.ceil(L/step);for(let j=0;j<=n;j++){const z=e.getPointAtLength(L*j/n);if(DENSE[id]){const c=(z.x/2|0)*1000+(z.y/2|0);if(cells.has(c))continue;cells.add(c)}whole.push([(z.x-100)*N/200,(z.y-100)*N/200,k])}}));
   const pts=strokes.flatMap(z=>z.pt),near=(p,[s,r,tx,ty])=>{const C=Math.cos(r)*s,S=Math.sin(r)*s,a=Math.round(N/2+C*p[0]-S*p[1]+tx),y=Math.round(N/2+S*p[0]+C*p[1]+ty);if(a<0||y<0||a>=N||y>=N)return 20;const i=y*N+a,q=Q[i];if(q>=20)return 20;const o=dir[J[i]];return o==9?q:Math.min(20,q+(Math.abs(Math.sin(o-p[2]-r))>.6?7:0))};
   const cost=(t,L)=>{let v=0;for(const p of L)v+=near(p,t);return v/L.length+Math.abs(Math.log(t[0]))*2+Math.abs(t[1])*2+Math.hypot(t[2],t[3])*.012};
-  const few=pts.filter((_,i)=>i%Math.max(1,Math.round(pts.length/110))==0),top=[];
+  const seek=L=>{const few=L.filter((_,i)=>i%Math.max(1,Math.round(L.length/110))==0),top=[];
   for(const s of[.6,.7,.8,.9,1,1.1,1.22,1.35])for(const r of[-.24,-.12,0,.12,.24])for(let tx=-56;tx<=56;tx+=8)for(let ty=-56;ty<=56;ty+=8){const t=[s,r,tx,ty],v=cost(t,few);if(top.length<14||v<top[13][0]){top.push([v,t]);top.sort((a,b)=>a[0]-b[0]);top.length>14&&top.pop()}}
+  return top},top=seek(pts);
   const tol=5;
-  const grade=t=>{let hit=0;const ok=strokes.map(z=>{const n=z.pt.filter(p=>near(p,t)<=tol).length;hit+=n;return n/z.pt.length>=.6});
-    const B=new Uint8Array(N*N),C=Math.cos(t[1])*t[0],S=Math.sin(t[1])*t[0];for(const p of whole){const a=Math.round(N/2+C*p[0]-S*p[1]+t[2]),y=Math.round(N/2+S*p[0]+C*p[1]+t[3]);for(let b=-6;b<=6;b++)for(let c=-6;c<=6;c++){const yy=y+b,xx=a+c;if(b*b+c*c<=36&&yy>=0&&xx>=0&&yy<N&&xx<N)B[yy*N+xx]=1}}
-    let e=0;for(const i of inks)e+=B[i];const cov=hit/pts.length,own=e/inks.length;return{ok,own,score:cov*Math.min(1,own/.85)**1.5}};
+  const grade=(t,Z=strokes,upTo=99)=>{let hit=0,all=0;const ok=Z.map(z=>{const n=z.pt.filter(p=>near(p,t)<=tol).length;hit+=n;all+=z.pt.length;return n/z.pt.length>=.6});
+    const B=new Uint8Array(N*N),C=Math.cos(t[1])*t[0],S=Math.sin(t[1])*t[0];for(const p of whole){if(p[2]>upTo)continue;const a=Math.round(N/2+C*p[0]-S*p[1]+t[2]),y=Math.round(N/2+S*p[0]+C*p[1]+t[3]);for(let b=-6;b<=6;b++)for(let c=-6;c<=6;c++){const yy=y+b,xx=a+c;if(b*b+c*c<=36&&yy>=0&&xx>=0&&yy<N&&xx<N)B[yy*N+xx]=1}}
+    let e=0;for(const i of inks)e+=B[i];const cov=hit/all,own=e/inks.length;return{ok,own,score:cov*Math.min(1,own/.85)**1.5}};
   /* Dense shading lies near any line, so Advanced drawings also compare where the dark and empty areas are. */
-  const G=48,area=ADV[id]&&[steps,steps.filter(z=>z.k!='t'),steps.filter(z=>z.k!='t'&&z.k!='f')].map(l=>{const c=document.createElement('canvas');c.width=c.height=400;const x=c.getContext('2d');x.scale(2,2);x.lineCap='round';l.forEach(z=>{if(z.k!='g'){x.lineWidth=W[z.k];x.stroke(new Path2D(z.p.join(' ')))}});return c});
+  const G=48,paintUp=l=>{const c=document.createElement('canvas');c.width=c.height=400;const x=c.getContext('2d');x.scale(2,2);x.lineCap='round';l.forEach(z=>{if(z.k!='g'){x.lineWidth=W[z.k];x.stroke(new Path2D(z.p.join(' ')))}});return c},area=ADV[id]&&[steps,steps.filter(z=>z.k!='t'),steps.filter(z=>z.k!='t'&&z.k!='f')].map(paintUp),
+    halves=area?steps.map((_,m)=>m).filter(m=>m>=3&&m<steps.length-1).map(m=>[m,paintUp(steps.slice(0,m+1))]):[]; // the drawing as it looks after each earlier step
   const soft=(a,n)=>{for(;n--;)for(const o of[1,G]){const b=a.slice();for(let i=G;i<G*G-G;i++)a[i]=(b[i-o]+2*b[i]+b[i+o])/4}return a},small=document.createElement('canvas');small.width=small.height=G;const sx=small.getContext('2d',{willReadFrequently:true});sx.imageSmoothingQuality='high';
   const shade=(c,[s,r,tx,ty],n)=>{const k=G/N;sx.setTransform(1,0,0,1,0,0);sx.clearRect(0,0,G,G);sx.translate(G/2+tx*k,G/2+ty*k);sx.rotate(r);sx.scale(s,s);sx.drawImage(c,-G/2,-G/2,G,G);const e=sx.getImageData(0,0,G,G).data,a=new Float32Array(G*G);for(let i=0;i<G*G;i++)a[i]=e[i*4+3];return soft(a,n)};
   const photo=new Float32Array(G*G);for(let i=0;i<N*N;i++)photo[((i/N|0)*G/N|0)*G+((i%N)*G/N|0)]+=dark[i];
   const P2=soft(photo.slice(),2);
-  if(area){const wide=[];for(const c of[area[0],area[2]])for(const s of[.6,.7,.8,.9,1,1.1,1.22,1.35])for(const r of[-.24,-.12,0,.12,.24]){const A=shade(c,[s,r,0,0],2),l=[];let m=0,q=0;for(let i=0;i<G*G;i++)if(A[i]>1){l.push(i);m+=A[i];q+=A[i]*A[i]}
+  if(area){const wide=[];for(const c of[area[0],area[2],...halves.filter((_,i)=>i%4==1).map(z=>z[1])])for(const s of[.6,.7,.8,.9,1,1.1,1.22,1.35])for(const r of[-.24,-.12,0,.12,.24]){const A=shade(c,[s,r,0,0],2),l=[];let m=0,q=0;for(let i=0;i<G*G;i++)if(A[i]>1){l.push(i);m+=A[i];q+=A[i]*A[i]}
       let pm=0,pq=0;for(const v of P2){pm+=v;pq+=v*v}pm/=G*G;const sd=Math.sqrt((q-m*m/G/G)*(pq-pm*pm*G*G));
       for(let ty=-11;ty<=11;ty++)for(let tx=-11;tx<=11;tx++){let v=0;for(const i of l){const y=(i/G|0)+ty,z=i%G+tx;if(y>=0&&z>=0&&y<G&&z<G)v+=A[i]*P2[y*G+z]}wide.push([(v-m*pm)/sd,[s,r,tx*N/G,ty*N/G]])}}
-    wide.sort((a,b)=>b[0]-a[0]);const got=[];for(const z of wide){if(got.length>4)break;if(!got.some(([,t])=>Math.abs(t[0]-z[1][0])<.12&&Math.abs(t[1]-z[1][1])<.13&&Math.hypot(t[2]-z[1][2],t[3]-z[1][3])<9))got.push(z)}top.push(...got)}
+    wide.sort((a,b)=>b[0]-a[0]);const got=[];for(const z of wide){if(got.length>7)break;if(!got.some(([,t])=>Math.abs(t[0]-z[1][0])<.12&&Math.abs(t[1]-z[1][1])<.13&&Math.hypot(t[2]-z[1][2],t[3]-z[1][3])<9))got.push(z)}top.push(...got)}
   const P1=soft(photo.slice(),1),alike=t=>Math.max(...area.map((c,i)=>Math.max(0,Math.min(1,(match(shade(c,t,1),P1)-.62)/.2))*(i?.85:1))); // Without the shading, at most 85%.
-  let best=null;for(let [,t] of top){let v=cost(t,pts);for(const f of[1,.5,.25,.12]){let go=1;while(go){go=0;for(const [j,e] of[[0,.05],[1,.06],[2,4],[3,4]])for(const q of[-1,1]){const n=[...t];n[j]+=q*e*f;if(n[0]<.45||n[0]>1.6||Math.abs(n[1])>.4)continue;const z=cost(n,pts);if(z<v-1e-4){v=z;t=n;go=1}}}}const m=grade(t);if(area)m.score*=alike(t);if(!best||m.score>best.score)best={...m,t}}
+  const settle=(t,L)=>{let v=cost(t,L);for(const f of[1,.5,.25,.12]){let go=1;while(go){go=0;for(const [j,e] of[[0,.05],[1,.06],[2,4],[3,4]])for(const q of[-1,1]){const n=[...t];n[j]+=q*e*f;if(n[0]<.45||n[0]>1.6||Math.abs(n[1])>.4)continue;const z=cost(n,L);if(z<v-1e-4){v=z;t=n;go=1}}}}return t};
+  let best=null;for(let [,t] of top){t=settle(t,pts);const m=grade(t);if(area)m.score*=alike(t);if(!best||m.score>best.score)best={...m,t}}
+  /* An unfinished drawing: find the last step up to which the page follows the lesson. */
+  let part=-1;const full=pts.length;
+  if(!area&&best.score<.76)for(let m=steps.length-2;m>=0;m--){const S=strokes.filter(z=>z.i<=m);if(!S.length)break;if(S.length==strokes.length||!S.some(z=>z.i==m))continue;
+    const L=S.flatMap(z=>z.pt);let b=null;for(const [,t0] of seek(L).slice(0,5)){const t=settle(t0,L),g=grade(t,S,m);if(!b||g.score>b.score)b={...g,t}}
+    if(b.score>=.8){part=m;const all=grade(b.t);best={...b,ok:all.ok.map((v,i)=>v&&strokes[i].i<=m),score:Math.max(best.score,.25+.68*b.score*L.length/full)};break}}
+  if(halves.length){const like=(c,t)=>match(shade(c,t,1),P1),spots=top.map(z=>settle(z[1],pts)).concat(top.slice(14).map(z=>z[1]));let b=null,whole1=-1;
+    for(const t of spots){whole1=Math.max(whole1,like(area[0],t));for(const [m,c] of halves){const v=like(c,t);if(!b||v>b.v)b={v,m,t}}}
+    const Z=strokes.filter(z=>z.i<=b.m),g=grade(b.t,Z,b.m);
+    if(b.v>=.8&&b.v>whole1+.04&&g.score>=.6){part=b.m;const all=grade(b.t);best={...g,t:b.t,ok:all.ok.map((v,i)=>v&&strokes[i].i<=part),score:.25+.68*g.score*(part+1)/steps.length}}}
   strokes.forEach((z,i)=>z.ok=best.ok[i]);
-  return{pct:Math.round(100*Math.max(0,Math.min(1,(best.score-.25)/.68))),strokes,t:best.t,N,own:best.own}
+  return{pct:Math.round(100*Math.max(0,Math.min(1,(best.score-.25)/.68))),strokes,t:best.t,N,part}
 }
 async function showCheck(el,id,last){
   el.hidden=false;el.innerHTML='<p>Checking your lines...</p>';await new Promise(r=>setTimeout(r,40));let r;try{r=await compare(shot.blob,id,last)}catch{r={none:1}}
   if(!el.isConnected)return;
   if(r.none)return el.innerHTML='<div class="fb">I could not find pencil lines. Try a darker line, brighter light and fill the frame with your page.</div>';
   if(r.busy)return el.innerHTML='<div class="fb">The photo is too busy to check. Use plain paper, fill the frame with it and avoid shadows.</div>';
-  const [s,a,tx,ty]=r.t,k=200/r.N,miss=[...new Set(r.strokes.filter(z=>!z.ok).map(z=>z.i))].filter(i=>{const q=r.strokes.filter(z=>z.i==i);return q.filter(z=>!z.ok).length>=q.length/2}),okc=r.strokes.filter(z=>z.ok).length,part=r.pct<45&&!DENSE[id]&&okc>0&&r.own>=.93,show=r.pct>=45||part;
-  const head=r.pct>=75?'Great, your lines match':show?'Good start':'Not matching yet';
+  const [s,a,tx,ty]=r.t,k=200/r.N,miss=[...new Set(r.strokes.filter(z=>!z.ok).map(z=>z.i))].filter(i=>{const q=r.strokes.filter(z=>z.i==i);return q.filter(z=>!z.ok).length>=q.length/2}),okc=r.strokes.filter(z=>z.ok).length,part=r.part>=0,show=r.pct>=45||part,gap=part||miss.some(i=>!r.strokes.some(z=>z.i==i&&z.ok));
+  if(part&&ADV[id])miss.splice(0,99,...D[id][2].map((_,i)=>i).slice(r.part+1,last+1));
+  const head=r.pct>=75&&!gap?'Great, your lines match':show?'Good start':'Not matching yet';
   el.innerHTML=`<div class="ckp"><img src="${shot.url}" alt="Your drawing with the lesson lines on top"><svg viewBox="0 0 200 200" aria-hidden="true"><g transform="translate(${100+tx*k} ${100+ty*k}) rotate(${a*180/Math.PI}) scale(${s}) translate(-100 -100)" fill="none" stroke-linecap="round" stroke-linejoin="round">${r.strokes.map(z=>`<path d="${z.p}" stroke="${z.ok&&show?'#0a9b72':'#f0442c'}" stroke-width="${z.ok?2.4:3}" ${z.ok?'opacity=".8"':'stroke-dasharray="5 5"'}/>`).join('')}</g></svg></div><p class="ckl"><span><i></i>Found</span><span><i class="no"></i>Missing or far off</span></p><h3 class="ckh">${head}: ${r.pct}%</h3><p>${!show?'The lines do not follow this lesson yet. Compare the shapes one by one, or use the lesson guide in the camera.':`${okc} of ${r.strokes.length} main lines found.`}</p>${miss.length&&r.pct<96&&show?`<p><b>${part?'Still to draw:':'Look again at:'}</b></p><ul class="ckm">${miss.slice(0,3).map(i=>`<li>Step ${i+1}: ${D[id][2][i].t}</li>`).join('')}</ul>`:''}<p class="hint">This compares line positions only. Drawing it your own way is fine too.</p>`}
 function checkView(){shot.url=URL.createObjectURL(shot.blob);const {id,step}=shot.check;pop('Check',`<div class="stack"><div id="ck"></div><button class="main" data-shut>Back to the lesson</button><button class="second" data-recheck>${ic('cam')}Check again</button></div>`);showCheck($('#ck'),id,step)}
 function startCheck(id,step){shot.lesson=id;shot.check={id,step};noCam?addPhoto(id,'Photograph your page and I will compare it with the lesson so far.'):camera()}
@@ -563,12 +580,14 @@ function startCheck(id,step){shot.lesson=id;shot.check={id,step};noCam?addPhoto(
 /* ---------- lesson player ---------- */
 let P=null,raf=0; const calm=matchMedia('(prefers-reduced-motion:reduce)');
 const PEN='<g id="pen" hidden><path d="M0 0L4-11L26-33L33-26L11-4Z" fill="#ff7d6b" stroke="#2b2d38" stroke-width="1.500"/><path d="M0 0L4-11L11-4Z" fill="#f6dcb4" stroke="#2b2d38" stroke-width="1.500"/><path d="M0 0L1.500-4L4-1.500Z" fill="#2b2d38"/></g>';
-function open(id){P={id,i:0,play:true,speed:1,guides:true,at:0};$('#play').innerHTML=`<div class="ptop"><button id="close" aria-label="Close lesson">${ic('x')}</button><div class="segs" id="segs"></div>${canTalk?`<button id="talk" aria-pressed="${!st.mute}" aria-label="Voice">${ic(st.mute?'mute':'ear')}</button>`:''}<button id="guide" aria-pressed="true" aria-label="Show guide lines">${ic('eye')}</button></div><div class="board"><svg class="art" id="board" viewBox="0 0 200 200" role="img" aria-label="${D[id][0]}, being drawn"></svg></div><div class="say" id="say" aria-live="polite"></div><div class="ctl" id="ctl"></div>`;
-  if(!$('#play').open)$('#play').showModal(); step(0)}
-function step(i){P.i=i;P.at=0;P.play=true;const st_=D[P.id][2];
+function open(id){P={id,i:0,play:true,speed:1,guides:true,at:0,from:id=='mix'||id=='custom'?0:Math.min(st.at?.[id]||0,D[id][2].length-1)};$('#play').innerHTML=`<div class="ptop"><button id="close" aria-label="Close lesson">${ic('x')}</button><div class="segs" id="segs"></div>${canTalk?`<button id="talk" aria-pressed="${!st.mute}" aria-label="Voice">${ic(st.mute?'mute':'ear')}</button>`:''}<button id="guide" aria-pressed="true" aria-label="Show guide lines">${ic('eye')}</button></div><div class="board"><svg class="art" id="board" viewBox="0 0 200 200" role="img" aria-label="${D[id][0]}, being drawn"></svg></div><div class="say" id="say" aria-live="polite"></div><div class="ctl" id="ctl"></div>`;
+  if(!$('#play').open)$('#play').showModal(); step(P.from)}
+/* Remember the step, so leaving a lesson does not lose the place. */
+const place_=()=>{if(P.id=='mix'||P.id=='custom')return;st.at=st.at||{};if(P.i)st.at[P.id]=P.i;else delete st.at[P.id];try{localStorage.rasma=JSON.stringify(st)}catch{}};
+function step(i){const back=P.from&&i==P.from;P.from=0;P.i=i;P.at=0;P.play=true;place_();const st_=D[P.id][2];
   $('#segs').innerHTML=st_.map((_,j)=>`<i class="${j<=i?'on':''}"></i>`).join('');
   $('#board').innerHTML=st_.slice(0,i+1).map((q,j)=>`<g class="k${q.k}">${q.p.map(p=>`<path d="${p}" stroke-width="${W[q.k]}" ${j==i?'data-now':''}/>`).join('')}</g>`).join('')+PEN;
-  guides();$('#say').innerHTML=`<div class="sayh"><h2>${D[P.id][0]}, step ${i+1} of ${st_.length}</h2>${canCheck(P.id)?`<button class="second" id="chk" aria-label="Check my drawing">${ic('find')}Check</button>`:''}</div><p>${st_[i].t}</p>`;say();
+  guides();$('#say').innerHTML=`<div class="sayh"><h2>${D[P.id][0]}, step ${i+1} of ${st_.length}</h2>${canCheck(P.id)?`<button class="second" id="chk" aria-label="Check my drawing">${ic('find')}Check</button>`:''}</div><p>${st_[i].t}</p>${back?`<button class="second fresh" id="fresh">${ic('again')}Start from step 1</button>`:''}`;say();
   const now=[...document.querySelectorAll('[data-now]')];P.seg=now.map(e=>({e,l:e.getTotalLength()}));P.len=P.seg.reduce((a,b)=>a+b.l,0);
   if(calm.matches)P.at=P.len; paint(); ctl(); loop()}
 const guides=()=>document.querySelectorAll('#board .kg').forEach(e=>e.setAttribute('opacity',P.guides?.4:0));
@@ -576,20 +595,20 @@ function ctl(){const last=P.i==D[P.id][2].length-1,end=P.at>=P.len;$('#ctl').inn
 function paint(){let a=P.at,tip=null;for(const {e,l} of P.seg){const d=Math.max(0,Math.min(l,a));e.style.strokeDasharray=d>=l?'none':`${d} ${l+5}`;e.style.visibility=d>0?'visible':'hidden';if(a>0&&a<l)tip=e.getPointAtLength(d);a-=l}
   const p=$('#pen');if(tip){p.removeAttribute('hidden');p.style.display='';p.setAttribute('transform',`translate(${tip.x} ${tip.y})`)}else p.style.display='none'}
 function loop(){cancelAnimationFrame(raf);let t0=0;const f=t=>{if(!P||!P.play)return;const dt=t0?Math.min(50,t-t0):0;t0=t;P.at+=dt*.0375*P.speed*Math.max(1,P.len/(ADV[P.id]?750:TIPS[P.id]?400:320));paint();if(P.at>=P.len){P.play=false;ctl();return}raf=requestAnimationFrame(f)};if(P.at>=P.len){P.play=false;ctl()}else raf=requestAnimationFrame(f)}
-$('#play').addEventListener('close',()=>{cancelAnimationFrame(raf);hush();P=null;shot.check=null});
+$('#play').addEventListener('close',()=>{if(P&&P.i&&!P.over)keep();cancelAnimationFrame(raf);hush();P=null;shot.check=null});
 $('#play').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!P)return;const id=b.id;
   if(id=='close')$('#play').close();
   if(id=='guide'){P.guides=!P.guides;b.setAttribute('aria-pressed',P.guides);b.style.opacity=P.guides?1:.45;guides()}
-  if(id=='prev')step(P.i-1);
+  if(id=='prev')step(P.i-1); if(id=='fresh')step(0);
   if(id=='pp'){if(P.at>=P.len)return step(P.i);P.play=!P.play;if(canTalk)P.play?speechSynthesis.resume():speechSynthesis.pause();ctl();if(P.play)loop()}
   if(id=='talk'){st.mute=!st.mute;keep();b.innerHTML=ic(st.mute?'mute':'ear');b.setAttribute('aria-pressed',!st.mute);st.mute?hush():say()}
   if(id=='chk'){P.play=false;hush();ctl();startCheck(P.id,P.i)}
   if(id=='speed'){P.speed={1:.5,.5:2,2:1}[P.speed];b.textContent=P.speed+'x'}
   if(id=='next'){if(canTalk)speechSynthesis.resume();if(P.i<D[P.id][2].length-1)step(P.i+1);else finish(P.id)}
 });
-function finish(id){shot.check=null;st.done[id]=1;dirty[id]=1;keep();$('#play').close();render();
+function finish(id){shot.check=null;P.over=1;if(st.at)delete st.at[id];st.done[id]=1;dirty[id]=1;keep();$('#play').close();render();
   const c=['#ff7d6b','#ffd166','#3fb58f','#8b98f0','#2b3fd6'],conf=calm.matches?'':`<div class="conf" aria-hidden="true">${Array.from({length:36},(_,i)=>`<i style="left:${(Math.random()*98).toFixed(1)}%;background:${c[i%5]};animation-delay:${(Math.random()*.7).toFixed(2)}s;--x:${Math.round(Math.random()*80-40)}px;--r:${Math.round(Math.random()*900-450)}deg"></i>`).join('')}</div>`;
-  pop(st.prof.name?`Well done, ${st.prof.name}!`:'Well done!',`${conf}<div class="stack"><p class="yay">${D[id][1]=='skill'?'Skill practised':D[id][1]=='tip'?'Trick learned':'Your '+esc(D[id][0].toLowerCase())+' is done'}</p><div class="sheet" style="width:200px;margin:6px auto 14px">${art(id)}</div><p>${canCheck(id)?`Photograph your page to compare it with the lesson, and keep it in your Journal.`:'Photograph your page and keep it in your Journal.'}</p>${shots()}<button class="second" data-shut>Skip photo</button></div>`);shot.lesson=id}
+  pop(st.prof.name?`Well done, ${st.prof.name}!`:'Well done!',`${conf}<div class="stack"><p class="yay">${D[id][1]=='skill'?'Skill practised':D[id][1]=='tip'?'Trick learned':'Your '+esc(D[id][0].toLowerCase())+' is done'}</p><div class="sheet" style="width:118px;margin:4px auto 10px">${art(id)}</div><p>${canCheck(id)?`Photograph your page to compare it with the lesson, and keep it in your Journal.`:'Photograph your page and keep it in your Journal.'}</p>${shots()}<button class="second" data-shut>Skip photo</button>${nextCard(tab=='learn'?next():after(id))}</div>`);shot.lesson=id}
 
 /* ---------- photo, feedback, journal ---------- */
 const shot={lesson:null,blob:null,url:'',fb:''};
@@ -663,7 +682,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   if(b.id=='edit'){$('#pop').close();setup(true)} if(b.id=='redo'){$('#pop').close();setup()}
   if(b.id=='ask')ask(b); if(b.id=='save')save(b);
   if(b.id=='unlock'){st.all=!st.all;keep();render();settings()}
-  if(b.id=='reset'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to restart'}else{st.done={};st.level='';dirty={};keep();render();$('#pop').close();toast('Progress restarted.')}}
+  if(b.id=='reset'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to restart'}else{st.done={};st.at={};st.level='';dirty={};keep();render();$('#pop').close();toast('Progress restarted.')}}
 });
 document.addEventListener('change',e=>{if('photo' in e.target.dataset&&e.target.files[0]){const inPop=e.target.closest('#pop');if(!inPop)shot.lesson=e.target.dataset.lesson||null;photo(e.target.files[0]);e.target.value=''}});
 $('#pop').addEventListener('click',e=>{if(e.target==$('#pop')&&!$('#note')&&!$('#crop'))$('#pop').close()});
@@ -720,7 +739,7 @@ window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.ho
   col=db.collection('data/users/'+uid);
   col.onSnapshot(q=>{const docs=q.docs.map(x=>({...x.data(),id:x.id}));entries=docs.filter(x=>x.kind=='drawing');
     const p=docs.find(x=>x.kind=='progress');
-    if(!synced&&!q.metadata?.fromCache){if(p){const mine=st,{kind,id,...sv}=p;st={...st,...sv,...(touched?mine:{}),done:{...(sv.done||{}),...dirty,...(touched?mine.done:{})}};if(!Array.isArray(st.picks))st.picks=[];st.prof=st.prof||{};if(st.onb&&ob&&!ob.edit){ob=null;$('#setup').close()}}fixC();synced=true;if(!p&&st.path||Object.keys(dirty).length)push();try{localStorage.rasma=JSON.stringify(st)}catch{}}
+    if(!synced&&!q.metadata?.fromCache){if(p){const mine=st,{kind,id,...sv}=p;st={...st,...sv,...(touched?mine:{}),done:{...(sv.done||{}),...dirty,...(touched?mine.done:{})},at:{...(sv.at||{}),...(mine.at||{})}};if(!Array.isArray(st.picks))st.picks=[];st.prof=st.prof||{};if(st.onb&&ob&&!ob.edit){ob=null;$('#setup').close()}}fixC();synced=true;if(!p&&st.path||Object.keys(dirty).length)push();try{localStorage.rasma=JSON.stringify(st)}catch{}}
     if(!document.activeElement?.matches('main input'))render();
   },()=>toast('Saved drawings could not be loaded.'));
 })().catch(()=>{});
