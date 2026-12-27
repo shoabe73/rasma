@@ -123,6 +123,9 @@ dialog::backdrop{background:#0a0c1a99}
 @media(min-width:640px){.pop{margin:auto;border-radius:24px}}
 .pop .top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}.pop h2{font-size:26px}
 .stack{display:grid;gap:12px}
+.conf{position:absolute;inset:0;overflow:hidden;pointer-events:none}.conf i{position:absolute;top:-24px;width:10px;height:16px;border-radius:3px;opacity:0;animation:conf 2.4s ease-in both}
+@keyframes conf{0%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0;transform:translate(var(--x),95vh) rotate(var(--r))}}
+.yay{text-align:center;font:700 20px/1.3 Gabarito,sans-serif}
 .pick{display:flex;align-items:center;gap:14px;width:100%;text-align:start;padding:8px 12px 8px 8px;border:2px solid var(--line)}
 .pick[aria-pressed=true]{border-color:var(--blue);background:var(--soft)}
 .pick .thumb{width:62px;height:62px;border:0}.pick small{display:block;font-weight:500;color:var(--mute);font-size:14px}.pick b{font-size:17px}
@@ -169,11 +172,10 @@ input[type=range]{width:100%;height:46px;accent-color:var(--link);cursor:pointer
 .ob .foot{display:flex;gap:12px;justify-content:center;width:100%}.ob .cta{background:var(--pink);color:#2a0d08;width:min(270px,100%);min-height:56px;border-radius:18px;font-size:18px}.ob .ghost{background:none;color:#fff;border:3px solid #fff}
 .ob input{width:min(330px,100%);height:64px;border-radius:18px;border:3px solid #8b98f0;background:#fff;color:#1c1f33;font:500 20px Figtree,sans-serif;padding:0 20px;text-align:center}
 .tip{background:#fffdf6;color:#1c1f33;border-radius:16px;padding:12px 16px;max-width:300px;font-weight:500}
-.two{display:grid;grid-template-columns:repeat(2,minmax(0,min(250px,38vh)));gap:16px;justify-content:center;width:100%}
-@media(orientation:portrait){.two{grid-template-columns:repeat(2,minmax(0,230px))}}
-.opt{background:#17227f;border:3px solid #5566e6;border-radius:22px;padding:10px;display:grid;justify-items:center;gap:6px;font-size:18px}.opt svg{width:100%}.opt[aria-pressed=true]{border-color:var(--pink);background:#2b3fd6}.opt.like{background:var(--paper);aspect-ratio:1;border-color:transparent}
-.prog{width:180px;height:9px;border-radius:5px;background:#101a66;overflow:hidden}.prog i{display:block;height:100%;background:var(--pink);border-radius:5px}
-.big-sig{font-size:clamp(48px,13vw,84px);line-height:1.3;max-width:100%;overflow-wrap:anywhere;border-bottom:4px solid #5566e6;padding:0 24px;min-width:min(300px,100%)}
+.likes{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;width:min(760px,100%)}
+@media(orientation:portrait) and (max-width:700px){.likes{grid-template-columns:repeat(2,1fr);width:min(300px,34vh)}}
+#ob-name{font-size:32px}#ob-name::placeholder{font:500 20px Figtree,sans-serif}
+.opt{background:#17227f;border:3px solid #5566e6;border-radius:22px;padding:10px;display:grid;justify-items:center;gap:6px;font-size:18px}.opt svg{width:100%}.opt[aria-pressed=true]{border-color:var(--pink);background:#2b3fd6}.opt.like{background:var(--paper);aspect-ratio:1;border:4px solid transparent}.opt.like[aria-pressed=true]{background:var(--paper);border-color:var(--pink);box-shadow:0 0 0 3px #fff}
 .sigs,.avs{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}.sigs button{width:58px;height:58px;border-radius:50%;background:#fffdf6;color:#2b3fd6;font-size:24px;line-height:1}.sigs [aria-pressed=true]{background:var(--pink);color:#2a0d08}
 .avs{max-width:560px}.avs button{width:clamp(72px,20vw,108px);aspect-ratio:1;border-radius:50%;overflow:hidden;border:4px solid transparent}.avs [aria-pressed=true]{border-color:#fff;box-shadow:0 0 0 4px var(--pink)}
 @media(max-height:560px){.avs{max-width:none}.avs button{width:72px}.ob .cta{min-height:48px}.ob .mid{gap:8px}.ob .sheet{width:150px!important}}
@@ -185,7 +187,7 @@ input[type=range]{width:100%;height:46px;accent-color:var(--link);cursor:pointer
 .rowb{display:grid;grid-template-columns:1fr 1fr;gap:10px}.who{display:flex;align-items:center;gap:14px}.who>span:first-child{width:76px;height:76px;border-radius:50%;overflow:hidden;flex:none}
 .ob>div:last-child{width:100%}.ob h2:focus{outline:none}
 @media (orientation:landscape) and (max-height:560px){.ob{grid-template-rows:auto 1fr auto;padding-top:14px}.ob .nv{position:absolute;inset:8px max(12px,env(safe-area-inset-right)) auto max(12px,env(safe-area-inset-left));width:auto}.ob h2{max-width:none;font-size:28px;margin-inline:56px}.ob .sub{margin-top:4px;max-width:none}.ob .mid svg{max-height:40vh}.ob .credit{margin-top:6px!important}
-.lv{grid-template-columns:repeat(3,1fr);width:min(700px,100%)}.lv .opt{align-content:center;min-height:120px}.big-sig{font-size:60px}
+.lv{grid-template-columns:repeat(3,1fr);width:min(700px,100%)}.lv .opt{align-content:center;min-height:120px}
 #build .panel{border-radius:24px 0 0 24px;padding:10px 18px}
 #mix[open]{grid-template:"p p" auto "f t" minmax(0,1fr)/minmax(0,1.1fr) minmax(0,1fr);gap:0 14px;padding-bottom:10px}#mix .ptop{grid-area:p}#mix h2{font-size:22px}.fold{grid-area:f;--w:min(50vw - 120px,(100dvh - 78px)*.9)}.mfoot{grid-area:t;align-self:center}}
 #cam{width:100%;height:100%;max-width:none;max-height:none;background:#0b0d18;color:#fff;overflow:hidden}
@@ -573,7 +575,7 @@ const guides=()=>document.querySelectorAll('#board .kg').forEach(e=>e.setAttribu
 function ctl(){const last=P.i==D[P.id][2].length-1,end=P.at>=P.len;$('#ctl').innerHTML=`<button id="prev" aria-label="Previous step" ${P.i?'':'disabled'}>${ic('back')}</button><button id="pp" aria-label="${end?'Replay step':P.play?'Pause':'Play'}">${ic(end?'again':P.play?'pause':'go')}</button><button id="speed" aria-label="Drawing speed">${P.speed}x</button><span></span><button class="main" id="next">${last?ic('check')+'I drew it':'Next step'}</button>`}
 function paint(){let a=P.at,tip=null;for(const {e,l} of P.seg){const d=Math.max(0,Math.min(l,a));e.style.strokeDasharray=d>=l?'none':`${d} ${l+5}`;e.style.visibility=d>0?'visible':'hidden';if(a>0&&a<l)tip=e.getPointAtLength(d);a-=l}
   const p=$('#pen');if(tip){p.removeAttribute('hidden');p.style.display='';p.setAttribute('transform',`translate(${tip.x} ${tip.y})`)}else p.style.display='none'}
-function loop(){cancelAnimationFrame(raf);let t0=0;const f=t=>{if(!P||!P.play)return;const dt=t0?Math.min(50,t-t0):0;t0=t;P.at+=dt*.075*P.speed*Math.max(1,P.len/(ADV[P.id]?1500:TIPS[P.id]?800:420));paint();if(P.at>=P.len){P.play=false;ctl();return}raf=requestAnimationFrame(f)};if(P.at>=P.len){P.play=false;ctl()}else raf=requestAnimationFrame(f)}
+function loop(){cancelAnimationFrame(raf);let t0=0;const f=t=>{if(!P||!P.play)return;const dt=t0?Math.min(50,t-t0):0;t0=t;P.at+=dt*.0375*P.speed*Math.max(1,P.len/(ADV[P.id]?750:TIPS[P.id]?400:320));paint();if(P.at>=P.len){P.play=false;ctl();return}raf=requestAnimationFrame(f)};if(P.at>=P.len){P.play=false;ctl()}else raf=requestAnimationFrame(f)}
 $('#play').addEventListener('close',()=>{cancelAnimationFrame(raf);hush();P=null;shot.check=null});
 $('#play').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!P)return;const id=b.id;
   if(id=='close')$('#play').close();
@@ -582,11 +584,12 @@ $('#play').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
   if(id=='pp'){if(P.at>=P.len)return step(P.i);P.play=!P.play;if(canTalk)P.play?speechSynthesis.resume():speechSynthesis.pause();ctl();if(P.play)loop()}
   if(id=='talk'){st.mute=!st.mute;keep();b.innerHTML=ic(st.mute?'mute':'ear');b.setAttribute('aria-pressed',!st.mute);st.mute?hush():say()}
   if(id=='chk'){P.play=false;hush();ctl();startCheck(P.id,P.i)}
-  if(id=='speed'){P.speed={1:2,2:.5,.5:1}[P.speed];b.textContent=P.speed+'x'}
+  if(id=='speed'){P.speed={1:.5,.5:2,2:1}[P.speed];b.textContent=P.speed+'x'}
   if(id=='next'){if(canTalk)speechSynthesis.resume();if(P.i<D[P.id][2].length-1)step(P.i+1);else finish(P.id)}
 });
 function finish(id){shot.check=null;st.done[id]=1;dirty[id]=1;keep();$('#play').close();render();
-  pop(D[id][1]=='skill'?'Skill practised':D[id][1]=='tip'?'Trick learned':'Your '+D[id][0].toLowerCase()+' is done',`<div class="stack"><div class="sheet" style="width:200px;margin:6px auto 14px">${art(id)}</div><p>${canCheck(id)?`Photograph your page to compare it with the lesson, and keep it in your Journal.`:'Photograph your page and keep it in your Journal.'}</p>${shots()}<button class="second" data-shut>Skip photo</button></div>`);shot.lesson=id}
+  const c=['#ff7d6b','#ffd166','#3fb58f','#8b98f0','#2b3fd6'],conf=calm.matches?'':`<div class="conf" aria-hidden="true">${Array.from({length:36},(_,i)=>`<i style="left:${(Math.random()*98).toFixed(1)}%;background:${c[i%5]};animation-delay:${(Math.random()*.7).toFixed(2)}s;--x:${Math.round(Math.random()*80-40)}px;--r:${Math.round(Math.random()*900-450)}deg"></i>`).join('')}</div>`;
+  pop(st.prof.name?`Well done, ${st.prof.name}!`:'Well done!',`${conf}<div class="stack"><p class="yay">${D[id][1]=='skill'?'Skill practised':D[id][1]=='tip'?'Trick learned':'Your '+esc(D[id][0].toLowerCase())+' is done'}</p><div class="sheet" style="width:200px;margin:6px auto 14px">${art(id)}</div><p>${canCheck(id)?`Photograph your page to compare it with the lesson, and keep it in your Journal.`:'Photograph your page and keep it in your Journal.'}</p>${shots()}<button class="second" data-shut>Skip photo</button></div>`);shot.lesson=id}
 
 /* ---------- photo, feedback, journal ---------- */
 const shot={lesson:null,blob:null,url:'',fb:''};
@@ -666,24 +669,21 @@ document.addEventListener('change',e=>{if('photo' in e.target.dataset&&e.target.
 $('#pop').addEventListener('click',e=>{if(e.target==$('#pop')&&!$('#note')&&!$('#crop'))$('#pop').close()});
 
 /* ---------- first-run setup ---------- */
-const PAIRS=[['mushroom','cat'],['face','robot'],['cactus','turtle'],['cupcake','mountain']];
-const flow=()=>ob.edit?['name','sign','avatar']:['hi','age',...(ob.kid?['adult','ok']:[]),'name','sign','avatar','pair0','pair1','pair2','pair3','level','paper'];
-function setup(edit){ob={at:0,edit:!!edit,again:!!st.onb,age:'',kid:!!st.prof.kid,name:st.prof.name||'',sig:st.prof.sig||0,av:st.prof.av||'',likes:[],level:'',adult:'',grp:'all',wait:0,nopen:0};stage()}
+const LIKES=['cat','robot','cupcake','face','turtle','mushroom'];
+const flow=()=>ob.edit?['name','avatar']:['hi','age',...(ob.kid?['ok']:[]),'name','avatar','likes','level'];
+function setup(edit){ob={at:0,edit:!!edit,again:!!st.onb,age:'',kid:!!st.prof.kid,name:st.prof.name||'',sig:st.prof.sig||0,av:st.prof.av||'',likes:[],level:'',grp:'all',wait:0};stage()}
 const BLOB=[['M-5 -5H46Q52 22 34 27T-5 42Z','M104 60Q78 62 74 84T60 105H105Z','M-2 74Q14 58 24 78T40 104'],['M105 -5V52Q76 48 80 24T62 -5Z','M-5 62Q22 60 30 84T46 105H-5Z','M62 105Q70 78 84 84T104 70'],['M-5 20Q18 26 14 46T-5 70Z','M40 105Q46 76 72 80T105 58V105Z','M70 -4Q74 16 88 14T104 28']];
 const frogs=two=>`<svg viewBox="0 0 160 110" aria-hidden="true">${two?`<g transform="translate(74 2) scale(.82)">${AV.frog[3]}</g>`:''}<g transform="translate(${two?22:48} 26) scale(.62)">${AV.frog[3]}</g><path d="M4 88H156V110H4z" fill="#ff7d6b"/><path d="M${two?30:56} 80H${two?76:102}L${two?82:108} 102H${two?24:50}z" fill="#fffdf6"/><path d="M${two?46:72} 92q8-10 14 0" fill="none" stroke="#1c1f33" stroke-width="2"/><path d="M${two?92:120} 84l-14 12" stroke="#ffd166" stroke-width="5" stroke-linecap="round"/></svg>`;
 function stage(focus=true){
-  const k=flow()[ob.at],n=k.startsWith('pair')?+k[4]:-1,cta=(t,ok=1,a='next')=>`<button class="cta" data-ob="${a}" ${ok?'':'disabled'}>${t}</button>`;
+  const k=flow()[ob.at],cta=(t,ok=1,a='next')=>`<button class="cta" data-ob="${a}" ${ok?'':'disabled'}>${t}</button>`;
   let h='',sub='',mid='',foot='',pre='';
   if(k=='hi'){h='Learn to draw, one line at a time';sub='All you need is a pencil and paper.';mid=`<div class="sheet">${art('cat')}</div>`;foot=cta('Start')}
   if(k=='age'){h='Hello! How old are you?';mid=`<input id="ob-age" inputmode="numeric" maxlength="3" placeholder="Enter your age" aria-label="Your age" autocomplete="off" value="${esc(ob.age)}"><p class="tip">We use this to fit the app to you. Only "under 13" or "13 and over" is kept.</p>`;foot=cta('Continue',+ob.age>2&&+ob.age<121)}
-  if(k=='adult'){h='Is a grown-up sitting with you?';sub='Drawing together is more fun.';mid=`<div class="two">${[['no','No'],['yes','Yes']].map(([v,l])=>`<button class="opt" data-adult="${v}" aria-pressed="${ob.adult==v}">${frogs(v=='yes')}${l}</button>`).join('')}</div>`;foot=cta('Continue',ob.adult)}
   if(k=='ok'){h=ob.wait?'Go and ask a grown-up':'Do you have a grown-up\u2019s permission?';sub=ob.wait?'Come back here when they say yes.':'Under 13, you need an adult to say yes before you use Rasma.';mid=`<div style="width:min(300px,70vw)">${frogs(true)}</div>`;foot=ob.wait?cta('They said yes'):`<button class="cta ghost" data-ob="wait">No</button>${cta('Yes')}`}
-  if(k=='name'){h='What is your name?';sub='You will sign your drawings with it.';mid=`<input id="ob-name" maxlength="18" dir="auto" placeholder="Your first name" aria-label="Your first name" autocomplete="off" value="${esc(ob.name)}">`;foot=cta('Continue',ob.name.trim())}
-  if(k=='sign'){h='Choose your signature';mid=`<div class="big-sig" dir="auto" style="font-family:${sigf(ob.sig)}">${esc(ob.name)}</div><div class="sigs">${FONTS.map((f,i)=>`<button data-sig="${i}" aria-pressed="${ob.sig==i}" aria-label="Style ${i+1}" style="font-family:${sigf(i)}">Aa</button>`).join('')}</div>`;foot=cta('Continue')}
+  if(k=='name'){h='What is your name?';sub='You will sign your drawings with it. Pick a style you like.';mid=`<input id="ob-name" maxlength="18" dir="auto" placeholder="Your first name" aria-label="Your first name" autocomplete="off" value="${esc(ob.name)}" style="font-family:${sigf(ob.sig)}"><div class="sigs">${FONTS.map((f,i)=>`<button data-sig="${i}" aria-pressed="${ob.sig==i}" aria-label="Style ${i+1}" style="font-family:${sigf(i)}">Aa</button>`).join('')}</div>`;foot=cta('Continue',ob.name.trim())}
   if(k=='avatar'){h='Pick your avatar';mid=`<div class="seg2">${[['all','All'],['a','Animals'],['t','Things']].map(([v,l])=>`<button data-grp="${v}" aria-pressed="${ob.grp==v}">${l}</button>`).join('')}</div><div class="avs">${Object.keys(AV).filter(a=>ob.grp=='all'||AV[a][1]==ob.grp).map(a=>`<button data-av="${a}" aria-pressed="${ob.av==a}" aria-label="${AV[a][0]}">${avatar(a)}</button>`).join('')}</div>`;foot=cta(ob.edit?'Save':'Continue',ob.av)}
-  if(n>=0){h='Which one do you like more?';mid=`<div class="prog" role="progressbar" aria-valuenow="${n+1}" aria-valuemin="1" aria-valuemax="4" aria-label="Question"><i style="width:${(n+1)*25}%"></i></div><div class="two">${PAIRS[n].map(x=>`<button class="opt like" data-like="${x}" aria-pressed="${ob.likes[n]==x}" aria-label="${D[x][0]}">${art(x)}</button>`).join('')}</div>`}
+  if(k=='likes'){h='What do you like to draw?';sub='Pick one or more.';mid=`<div class="likes">${LIKES.map(x=>`<button class="opt like" data-like="${x}" aria-pressed="${ob.likes.includes(x)}" aria-label="${D[x][0]}">${art(x)}</button>`).join('')}</div>`;foot=cta('Continue',ob.likes.length)}
   if(k=='level'){h='How much have you drawn?';mid=`<div class="lv">${[['new','I am just starting','Begin with lines and circles'],['some','I draw sometimes','Skip the warm-ups'],['sure','I draw often','Go straight to your path']].map(([v,a,b])=>`<button class="opt" data-lv="${v}" aria-pressed="${ob.level==v}">${a}<small>${b}</small></button>`).join('')}</div>`}
-  if(k=='paper'){h='Do you have a pencil and paper?';sub=ob.nopen?'Any pen and the back of an envelope will do. Tap Yes when you are ready.':'Any pencil and any paper will do.';mid='<svg viewBox="0 0 300 170" style="width:min(420px,90vw);max-height:38vh" fill="none" stroke="#fffdf6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M0 140Q30 110 50 134T104 150L96 26L196 14L212 136L104 150M196 14L190 34L212 36"/><path d="M122 60Q140 36 156 58T186 60M126 90H184" opacity=".6"/><g transform="translate(176 100) rotate(-8)" stroke="none"><path d="M0 0L18 5L76 44L66 58L8 19z" fill="#ff7d6b"/><path d="M0 0L18 5L8 19z" fill="#f6dcb4"/><path d="M0 0L7 2L3 7z" fill="#1c1f33"/></g></svg>';foot=`<button class="cta ghost" data-ob="nopen">No</button>${cta('Yes',1,'done')}`}
   const bl=BLOB[ob.at%3],d=$('#setup');
   d.innerHTML=`<div class="ob"><svg class="blob" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="${bl[0]}" fill="#2b3fd6"/><path d="${bl[1]}" fill="#2536bd"/><path d="${bl[2]}" fill="none" stroke="#8b98f0" stroke-width="3" vector-effect="non-scaling-stroke"/></svg><div class="nv">${ob.at?`<button data-ob="back" aria-label="Back">${ic('back')}</button>`:'<span></span>'}${ob.edit||ob.again?`<button data-ob="quit" aria-label="Close setup">${ic('x')}</button>`:''}</div><div><h2 tabindex="-1">${h}</h2>${sub?`<p class="sub">${sub}</p>`:''}</div><div class="mid">${mid}</div><div><div class="foot">${foot}</div>${k=='hi'?'<p class="credit" style="margin-top:14px">Designed by Dr. Wael Shoabe • Built with Claude</p>':''}</div></div>`;
   if(!d.open)d.showModal(); if(focus){d.scrollTop=0;(d.querySelector('input')||d.querySelector('h2')).focus({preventScroll:true})}
@@ -692,13 +692,14 @@ $('#setup').addEventListener('cancel',e=>{if(ob&&!ob.edit&&!ob.again)e.preventDe
 $('#setup').addEventListener('input',e=>{const i=e.target,c=$('#setup .cta');if(i.id=='ob-age'){i.value=i.value.replace(/[٠-٩]/g,x=>x.charCodeAt(0)-1632).replace(/\D/g,'');ob.age=i.value;ob.kid=+ob.age<13;c.disabled=!(+ob.age>2&&+ob.age<121)}if(i.id=='ob-name'){ob.name=i.value;c.disabled=!ob.name.trim()}});
 $('#setup').addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.tagName=='INPUT'){const c=$('#setup .cta');if(!c.disabled)c.click()}});
 $('#setup').addEventListener('click',e=>{const b=e.target.closest('button'),d=b?.dataset;if(!b||!ob)return;const k=flow()[ob.at];
-  if(d.adult){ob.adult=d.adult;return stage(false)} if(d.sig){ob.sig=+d.sig;return stage(false)} if(d.grp){ob.grp=d.grp;return stage(false)} if(d.av){ob.av=d.av;return stage(false)}
-  if(d.like){ob.likes[+k[4]]=d.like;ob.at++;return stage()} if(d.lv){ob.level=d.lv;ob.at++;return stage()}
-  if(d.ob=='wait'){ob.wait=1;return stage()} if(d.ob=='nopen'){ob.nopen=1;return stage(false)}
+  if(d.sig){ob.sig=+d.sig;return stage(false)} if(d.grp){ob.grp=d.grp;return stage(false)} if(d.av){ob.av=d.av;return stage(false)}
+  if(d.like){ob.likes=ob.likes.includes(d.like)?ob.likes.filter(x=>x!=d.like):[...ob.likes,d.like];return stage(false)}
+  if(d.ob=='wait'){ob.wait=1;return stage()}
   if(d.ob=='quit'){ob=null;return $('#setup').close()}
   if(d.ob=='back'){if(k=='ok'&&ob.wait)ob.wait=0;else ob.at--;return stage()}
   if(d.ob=='next'&&ob.at<flow().length-1){ob.wait=0;ob.at++;return stage()}
-  if(d.ob=='next'||d.ob=='done'){st.prof={kid:ob.kid,name:ob.name.trim(),sig:ob.sig,av:ob.av};
+  if(d.lv)ob.level=d.lv;
+  if(d.ob=='next'||d.lv){st.prof={kid:ob.kid,name:ob.name.trim(),sig:ob.sig,av:ob.av};
     if(!ob.edit){st.onb=1;st.level=ob.level;st.picks=[...new Set([...ob.likes,...st.picks])].filter(x=>D[x]);const sc=x=>PATHS[x][1].filter(y=>ob.likes.includes(y)).length;st.path=KEYS.slice().sort((x,y)=>sc(y)-sc(x)||KEYS.indexOf(x)-KEYS.indexOf(y))[0];(ob.level=='sure'?INTRO:ob.level=='some'?['lines','circles']:[]).forEach(x=>{st.done[x]=1;dirty[x]=1});tab='play'}
     ob=null;keep();$('#setup').close();render();scrollTo(0,0)}
 });
