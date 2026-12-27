@@ -1,6 +1,6 @@
 // Keeps the whole app on the device so it opens without internet.
 // When online, a newer version downloads in the background and shows at the next opening.
-const CACHE = 'rasma-v5';
+const CACHE = 'rasma-v6';
 // Recorded voices are large and never change under the same name, so they keep their own cache (filled by local.js).
 const VOICES = 'rasma-voice';
 const FILES = ['./', 'index.html', 'local.js', 'advanced.js', 'tips.js', 'voice.js', 'fonts.css', 'manifest.json', 'icon-180.png', 'icon-512.png'];
