@@ -73,12 +73,26 @@ if (!window.claude) {
   };
   window.claude = { use: async name => parts[name] || null };
 
+  // Save the recorded voices one by one after the app itself, so opening the app never waits for them.
+  // Only missing files are downloaded, and files no lesson uses any more are removed.
+  const saveVoices = async () => {
+    if (!window.VOICE || navigator.connection?.saveData) return;
+    const cache = await caches.open('rasma-voice');
+    const wanted = Object.values(window.VOICE).map(v => new URL('voice/' + v.file, location.href).href);
+    const saved = (await cache.keys()).map(r => r.url);
+    const missing = wanted.filter(u => !saved.includes(u));
+    for (const u of missing) await cache.add(u);
+    for (const u of saved) if (!wanted.includes(u)) await cache.delete(u);
+    if (missing.length) dispatchEvent(new Event('rasma-voice-ready'));
+  };
+
   // Save the app itself for offline use, and ask the browser not to clear the saved drawings.
   navigator.storage?.persist?.().catch(() => {});
   if ('serviceWorker' in navigator) {
     const first = !navigator.serviceWorker.controller;
     navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(() => {
       if (first) dispatchEvent(new Event('rasma-offline-ready'));
+      return saveVoices();
     }).catch(() => {});
   }
 }

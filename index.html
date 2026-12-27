@@ -28,7 +28,7 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stro
 [hidden]{display:none!important}
 .wrap{max-width:720px;margin:auto;padding-inline:max(18px,env(safe-area-inset-left))}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style><script src="local.js"></script><script src="advanced.js"></script><script src="tips.js"></script></head><body>
+</style><script src="local.js"></script><script src="advanced.js"></script><script src="tips.js"></script><script src="voice.js"></script></head><body>
 
 <style>
 header{background:var(--blue);color:#fff;padding-top:max(10px,env(safe-area-inset-top))}
@@ -486,10 +486,27 @@ $('#mix').addEventListener('click',e=>{const b=e.target.closest('button'),d=b?.d
 
 /* ---------- voice ---------- */
 const canTalk='speechSynthesis' in window&&'SpeechSynthesisUtterance' in window;
-const hush=()=>{if(canTalk)speechSynthesis.cancel()};
+/* Recorded lines come from voice.js: one sound file per lesson, and where each step starts in it. A step without a recording is read by the device. */
+const REC=window.VOICE||{},RATE={1:1,2:1.2,.5:.85},talker=new Audio(),sounds={};
+let turn=0,line=null,cut=0;
+const lineKey=(i,t)=>{let h=5381;for(const c of i+t)h=(h*33^c.charCodeAt(0))>>>0;return h.toString(36)};
+const sound=id=>sounds[id]||=fetch('voice/'+REC[id].file).then(r=>{if(!r.ok)throw Error(r.status);return r.blob()}).then(b=>URL.createObjectURL(new Blob([b],{type:'audio/mpeg'}))).catch(e=>{delete sounds[id];throw e});
+/* Phones allow sound only after a tap, so the first tap plays a moment of silence while the file loads. */
+const SILENCE='data:audio/wav;base64,UklGRiwAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQgAAACAgICAgICAgA==';
+const hush=()=>{turn++;line=null;clearTimeout(cut);talker.pause();if(canTalk)speechSynthesis.cancel()};
+/* Stops at the end of this step's line, before the next one in the file. */
+function watch(){clearTimeout(cut);if(!line?.on)return;const left=line.end-talker.currentTime;if(left<=.03){talker.pause();line=null;return}cut=setTimeout(watch,Math.max(30,left/talker.playbackRate*1000))}
+async function playLine(mine){try{line.on=true;talker.playbackRate=RATE[P.speed];await talker.play();if(mine==turn)watch()}catch(e){if(mine==turn&&line?.on&&e.name!='AbortError'){line=null;speak()}}}
+function pauseVoice(p){if(canTalk)p?speechSynthesis.pause():speechSynthesis.resume();if(!line)return;if(p){line.on=false;clearTimeout(cut);talker.pause()}else if(line.ready)playLine(turn)}
+async function say(){if(st.mute||!P)return;hush();const mine=turn,id=P.id,at=REC[id]?.at[lineKey(P.i,D[id][2][P.i].t)];if(!at)return speak();
+  line={end:at[0]+at[1]};
+  if(talker.dataset.id!=id){talker.dataset.id='';talker.src=SILENCE;talker.play().catch(()=>{});
+    let url;try{url=await sound(id)}catch{if(mine==turn){line=null;if(P?.play||P?.at>=P?.len)speak()}return}
+    if(mine!=turn)return;talker.src=url;talker.dataset.id=id}
+  talker.currentTime=at[0];line.ready=true;if(P.play||P.at>=P.len)playLine(mine)}
 function voice(){const v=speechSynthesis.getVoices().filter(x=>/^en/i.test(x.lang));return v.find(x=>x.localService&&/premium|enhanced|samantha|daniel|karen/i.test(x.name+x.voiceURI))||v.find(x=>x.localService)||v[0]}
 let said=null;
-function say(){if(!canTalk||st.mute||!P)return;hush();const q=D[P.id][2][P.i],u=new SpeechSynthesisUtterance(`${P.i?'':D[P.id][0]+'. '}Step ${P.i+1}. ${q.t}`),v=voice();if(v)u.voice=v;u.lang=v?.lang||'en-US';u.rate={1:.92,2:1.1,.5:.75}[P.speed];said=u;speechSynthesis.speak(u)}
+function speak(){if(!canTalk||st.mute||!P)return;const q=D[P.id][2][P.i],u=new SpeechSynthesisUtterance(`${P.i?'':D[P.id][0]+'. '}Step ${P.i+1}. ${q.t}`),v=voice();if(v)u.voice=v;u.lang=v?.lang||'en-US';u.rate={1:.92,2:1.1,.5:.75}[P.speed];said=u;speechSynthesis.speak(u)}
 if(canTalk)speechSynthesis.getVoices();
 document.addEventListener('visibilitychange',()=>{if(document.hidden)hush()});addEventListener('pagehide',hush);
 
@@ -580,7 +597,7 @@ function startCheck(id,step){shot.lesson=id;shot.check={id,step};noCam?addPhoto(
 /* ---------- lesson player ---------- */
 let P=null,raf=0; const calm=matchMedia('(prefers-reduced-motion:reduce)');
 const PEN='<g id="pen" hidden><path d="M0 0L4-11L26-33L33-26L11-4Z" fill="#ff7d6b" stroke="#2b2d38" stroke-width="1.500"/><path d="M0 0L4-11L11-4Z" fill="#f6dcb4" stroke="#2b2d38" stroke-width="1.500"/><path d="M0 0L1.500-4L4-1.500Z" fill="#2b2d38"/></g>';
-function open(id){P={id,i:0,play:true,speed:1,guides:true,at:0,from:id=='mix'||id=='custom'?0:Math.min(st.at?.[id]||0,D[id][2].length-1)};$('#play').innerHTML=`<div class="ptop"><button id="close" aria-label="Close lesson">${ic('x')}</button><div class="segs" id="segs"></div>${canTalk?`<button id="talk" aria-pressed="${!st.mute}" aria-label="Voice">${ic(st.mute?'mute':'ear')}</button>`:''}<button id="guide" aria-pressed="true" aria-label="Show guide lines">${ic('eye')}</button></div><div class="board"><svg class="art" id="board" viewBox="0 0 200 200" role="img" aria-label="${D[id][0]}, being drawn"></svg></div><div class="say" id="say" aria-live="polite"></div><div class="ctl" id="ctl"></div>`;
+function open(id){P={id,i:0,play:true,speed:1,guides:true,at:0,from:id=='mix'||id=='custom'?0:Math.min(st.at?.[id]||0,D[id][2].length-1)};$('#play').innerHTML=`<div class="ptop"><button id="close" aria-label="Close lesson">${ic('x')}</button><div class="segs" id="segs"></div><button id="talk" aria-pressed="${!st.mute}" aria-label="Voice">${ic(st.mute?'mute':'ear')}</button><button id="guide" aria-pressed="true" aria-label="Show guide lines">${ic('eye')}</button></div><div class="board"><svg class="art" id="board" viewBox="0 0 200 200" role="img" aria-label="${D[id][0]}, being drawn"></svg></div><div class="say" id="say" aria-live="polite"></div><div class="ctl" id="ctl"></div>`;
   if(!$('#play').open)$('#play').showModal(); step(P.from)}
 /* Remember the step, so leaving a lesson does not lose the place. */
 const place_=()=>{if(P.id=='mix'||P.id=='custom')return;st.at=st.at||{};if(P.i)st.at[P.id]=P.i;else delete st.at[P.id];try{localStorage.rasma=JSON.stringify(st)}catch{}};
@@ -600,10 +617,10 @@ $('#play').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
   if(id=='close')$('#play').close();
   if(id=='guide'){P.guides=!P.guides;b.setAttribute('aria-pressed',P.guides);b.style.opacity=P.guides?1:.45;guides()}
   if(id=='prev')step(P.i-1); if(id=='fresh')step(0);
-  if(id=='pp'){if(P.at>=P.len)return step(P.i);P.play=!P.play;if(canTalk)P.play?speechSynthesis.resume():speechSynthesis.pause();ctl();if(P.play)loop()}
+  if(id=='pp'){if(P.at>=P.len)return step(P.i);P.play=!P.play;pauseVoice(!P.play);ctl();if(P.play)loop()}
   if(id=='talk'){st.mute=!st.mute;keep();b.innerHTML=ic(st.mute?'mute':'ear');b.setAttribute('aria-pressed',!st.mute);st.mute?hush():say()}
   if(id=='chk'){P.play=false;hush();ctl();startCheck(P.id,P.i)}
-  if(id=='speed'){P.speed={1:.5,.5:2,2:1}[P.speed];b.textContent=P.speed+'x'}
+  if(id=='speed'){P.speed={1:.5,.5:2,2:1}[P.speed];b.textContent=P.speed+'x';talker.playbackRate=RATE[P.speed];watch()}
   if(id=='next'){if(canTalk)speechSynthesis.resume();if(P.i<D[P.id][2].length-1)step(P.i+1);else finish(P.id)}
 });
 function finish(id){shot.check=null;P.over=1;if(st.at)delete st.at[id];st.done[id]=1;dirty[id]=1;keep();$('#play').close();render();
@@ -724,6 +741,7 @@ $('#setup').addEventListener('click',e=>{const b=e.target.closest('button'),d=b?
 });
 
 addEventListener('rasma-offline-ready',()=>toast('Rasma is saved on this device. It now works offline.'));
+addEventListener('rasma-voice-ready',()=>toast('The lesson voices are saved too. They now work offline.'));
 render();
 const start=d=>{if(d&&d.tab){tab=d.tab;filt=d.filt||'all';render();if(D[d.id]){open(d.id);step(Math.min(d.i||0,D[d.id][2].length-1))}}if(d?.ob){ob=d.ob;stage()}else if(!st.onb&&!P){if(window.claude?.use){const t0=Date.now(),w=()=>{if(st.onb||P||ob)return;synced||Date.now()-t0>2500?setup():setTimeout(w,150)};w()}else setup()}
   try{const [id,at]=JSON.parse(sessionStorage.rasmaCam||'[]');delete sessionStorage.rasmaCam;if(st.onb&&Date.now()-at<60000)addPhoto(D[id]?id:'')}catch{}};
