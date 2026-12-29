@@ -73,18 +73,24 @@ if (!window.claude) {
   };
   window.claude = { use: async name => parts[name] || null };
 
-  // Save the recorded voices one by one after the app itself, so opening the app never waits for them.
-  // Only missing files are downloaded, and files no lesson uses any more are removed.
+  // Save the chosen voice one file at a time after the app itself, so opening the app never waits for it.
+  // Only missing files are downloaded. Files that neither voice uses any more are removed.
+  const chosen = () => { try { return JSON.parse(localStorage.rasma).voice === 'male' ? 'male' : 'female'; } catch { return 'female'; } };
   const saveVoices = async () => {
-    if (!window.VOICE || navigator.connection?.saveData) return;
-    const cache = await caches.open('rasma-voice');
-    const wanted = Object.values(window.VOICE).map(v => new URL('voice/' + v.file, location.href).href);
+    if (!window.VOICES || navigator.connection?.saveData) return;
+    const cache = await caches.open('rasma-voice'), who = chosen();
+    const files = v => Object.values(window.VOICES[v]).map(x => new URL('voice/' + x.file, location.href).href);
+    const used = Object.keys(window.VOICES).flatMap(files);
     const saved = (await cache.keys()).map(r => r.url);
-    const missing = wanted.filter(u => !saved.includes(u));
-    for (const u of missing) await cache.add(u);
-    for (const u of saved) if (!wanted.includes(u)) await cache.delete(u);
+    for (const u of saved) if (!used.includes(u)) await cache.delete(u);
+    const missing = files(who).filter(u => !saved.includes(u));
+    for (const u of missing) {
+      if (chosen() !== who) return; // The other voice was chosen meanwhile and has its own run.
+      await cache.add(u);
+    }
     if (missing.length) dispatchEvent(new Event('rasma-voice-ready'));
   };
+  addEventListener('rasma-voice-choice', () => { if (navigator.serviceWorker?.controller) saveVoices().catch(() => {}); });
 
   // Save the app itself for offline use, and ask the browser not to clear the saved drawings.
   navigator.storage?.persist?.().catch(() => {});

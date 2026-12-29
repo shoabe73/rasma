@@ -70,6 +70,7 @@ main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 .done .thumb{border-color:var(--blue)}.now .thumb{border-color:var(--pink);box-shadow:0 0 0 5px color-mix(in srgb,var(--pink) 30%,transparent)}
 .badge{position:absolute;right:-9px;bottom:-9px;height:30px;min-width:30px;border-radius:15px;display:flex;align-items:center;justify-content:center;gap:3px;padding:0 6px;background:var(--blue);color:#fff;font-size:14px}
 .badge .i{width:16px;height:16px}.lock .badge{background:#5b6078}
+.vo{display:flex;align-items:center;gap:8px}.vo b{flex:1}.vo button{padding:0 18px;background:var(--soft)}.vo [aria-pressed=true]{background:var(--blue);color:#fff}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:18px 0 14px}.chips button{flex:none;padding:0 16px;background:var(--soft)}.chips [aria-pressed=true]{background:var(--blue);color:#fff}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:18px 14px;padding-block:6px 24px}
 .card{display:block;text-align:start;width:100%}.card .pic{aspect-ratio:1;background:var(--paper);border:2px solid var(--line);border-radius:12px;overflow:hidden;padding:12px;margin-bottom:8px}
@@ -487,13 +488,13 @@ $('#mix').addEventListener('click',e=>{const b=e.target.closest('button'),d=b?.d
 
 /* ---------- voice ---------- */
 const canTalk='speechSynthesis' in window&&'SpeechSynthesisUtterance' in window;
-/* Recorded lines come from voice.js: one sound file per lesson, and where each step starts in it. A step without a recording is read by the device. */
-const REC=window.VOICE||{},RATE={1:1,2:1.2,.5:.85},talker=new Audio(),sounds={};
+/* Recorded lines come from voice.js: two voices, each with one sound file per lesson, and where each step starts in it. A step without a recording is read by the device. */
+const VOICES=window.VOICES||{},who=()=>st.voice=='male'?'male':'female',rec=id=>VOICES[who()]?.[id],RATE={1:1,2:1.2,.5:.85},talker=new Audio(),sounds={};
 let turn=0,line=null,cut=0;
 const lineKey=(i,t)=>{let h=5381;for(const c of i+t)h=(h*33^c.charCodeAt(0))>>>0;return h.toString(36)};
-const sound=id=>sounds[id]||=fetch('voice/'+REC[id].file).then(r=>{if(!r.ok)throw Error(r.status);return r.blob()}).then(b=>URL.createObjectURL(new Blob([b],{type:'audio/mpeg'}))).catch(e=>{delete sounds[id];throw e});
+const sound=file=>sounds[file]||=fetch('voice/'+file).then(r=>{if(!r.ok)throw Error(r.status);return r.blob()}).then(b=>URL.createObjectURL(new Blob([b],{type:'audio/mpeg'}))).catch(e=>{delete sounds[file];throw e});
 /* voice.js also holds the joke of each step, and when each written word is spoken, so the words light up as they are heard. */
-const recOf=(id,i)=>REC[id]?.at[lineKey(i,D[id][2][i].t)],jokeOf=(id,i)=>recOf(id,i)?.[2]||'';
+const recOf=(id,i)=>rec(id)?.at[lineKey(i,D[id][2][i].t)],jokeOf=(id,i)=>recOf(id,i)?.[2]||'';
 const words=t=>t.split(' ').map(w=>`<i>${esc(w)}</i>`).join(' ');
 let lit=0;
 function light(){cancelAnimationFrame(lit);const all=document.querySelectorAll('#say p i'),when=line?.words;let now=-1;if(when&&line.on){const t=talker.currentTime-line.from;while(now+1<when.length&&when[now+1]<=t)now++;lit=requestAnimationFrame(light)}all.forEach((e,j)=>e.classList.toggle('now',j==now))}
@@ -504,12 +505,15 @@ const hush=()=>{turn++;line=null;clearTimeout(cut);talker.pause();light();if(can
 function watch(){clearTimeout(cut);if(!line?.on)return;const left=line.end-talker.currentTime;if(left<=.03){talker.pause();line=null;light();return}cut=setTimeout(watch,Math.max(30,left/talker.playbackRate*1000))}
 async function playLine(mine){try{line.on=true;talker.playbackRate=RATE[P.speed];await talker.play();if(mine==turn){watch();light()}}catch(e){if(mine==turn&&line?.on&&e.name!='AbortError'){line=null;speak()}}}
 function pauseVoice(p){if(canTalk)p?speechSynthesis.pause():speechSynthesis.resume();if(!line)return;if(p){line.on=false;clearTimeout(cut);talker.pause()}else if(line.ready)playLine(turn)}
-async function say(){if(st.mute||!P)return;hush();const mine=turn,id=P.id,at=recOf(id,P.i);if(!at)return speak();
+async function say(){if(st.mute||!P)return;hush();const mine=turn,at=recOf(P.id,P.i),file=rec(P.id)?.file;if(!at)return speak();
   line={from:at[0],end:at[0]+at[1],words:at[3]};
-  if(talker.dataset.id!=id){talker.dataset.id='';talker.src=SILENCE;talker.play().catch(()=>{});
-    let url;try{url=await sound(id)}catch{if(mine==turn){line=null;if(P?.play||P?.at>=P?.len)speak()}return}
-    if(mine!=turn)return;talker.src=url;talker.dataset.id=id}
+  if(talker.dataset.file!=file){talker.dataset.file='';talker.src=SILENCE;talker.play().catch(()=>{});
+    let url;try{url=await sound(file)}catch{if(mine==turn){line=null;if(P?.play||P?.at>=P?.len)speak()}return}
+    if(mine!=turn)return;talker.src=url;talker.dataset.file=file}
   talker.currentTime=at[0];line.ready=true;if(P.play||P.at>=P.len)playLine(mine)}
+/* Choosing a voice in Profile plays one short line in that voice. */
+async function tryVoice(){hush();const mine=turn,r=rec('lines'),at=r&&Object.values(r.at)[1];if(!at)return;talker.dataset.file='';talker.src=SILENCE;talker.play().catch(()=>{});
+  try{const url=await sound(r.file);if(mine!=turn||P)return;talker.src=url;talker.dataset.file=r.file;talker.playbackRate=1;talker.currentTime=at[0];line={from:at[0],end:at[0]+at[1],on:true};await talker.play();if(mine==turn)watch()}catch{}}
 function voice(){const v=speechSynthesis.getVoices().filter(x=>/^en/i.test(x.lang));return v.find(x=>x.localService&&/premium|enhanced|samantha|daniel|karen/i.test(x.name+x.voiceURI))||v.find(x=>x.localService)||v[0]}
 let said=null;
 function speak(){if(!canTalk||st.mute||!P)return;const q=D[P.id][2][P.i],u=new SpeechSynthesisUtterance(`${P.i?'':D[P.id][0]+'. '}Step ${P.i+1}. ${q.t} ${jokeOf(P.id,P.i)}`),v=voice();if(v)u.voice=v;u.lang=v?.lang||'en-US';u.rate={1:.92,2:1.1,.5:.75}[P.speed];said=u;speechSynthesis.speak(u)}
@@ -679,7 +683,7 @@ async function del(b){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap ag
 const picks=()=>KEYS.map(k=>{const a=PATHS[k][1];return `<button class="pick" data-path="${k}" aria-pressed="${st.path==k}"><span class="thumb">${art(a[3]||a[0])}</span><span><b>${PATHS[k][0]}</b><small>${k=='advanced'?'Hard. ':''}${PATHS[k][2]}. ${a.filter(x=>st.done[x]).length} of ${a.length} done</small></span></button>`}).join('');
 const paths=()=>pop(st.path?'Switch path':'What do you want to draw?',`<div class="stack">${picks()}</div>`);
 const level=()=>pop('How much have you drawn?',`<div class="stack">${[['new','I am just starting','Begin with lines and circles'],['some','I draw sometimes','Skip the warm-ups, start with the fish'],['sure','I draw often','Go straight to your path']].map(([k,a,b])=>`<button class="pick" data-level="${k}"><span style="padding:6px 8px"><b>${a}</b><small>${b}</small></span></button>`).join('')}</div>`);
-const settings=()=>{const n=Object.keys(st.done).length;pop('Profile',`<div class="stack"><div class="who"><span>${avatar(st.prof.av)}</span><div>${sig()||'<b>No name yet</b>'}</div></div><p>${n} lesson${n==1?'':'s'} finished, ${all().length} drawing${all().length==1?'':'s'} in your Journal.</p><button class="pick" id="unlock" aria-pressed="${!!st.all}"><span style="padding:6px 8px"><b>Unlock every lesson</b><small>${st.all?'On. Draw in any order':'Off. Lessons open one by one'}</small></span></button><button class="second" data-switch="1">${ic('swap')}Switch path</button><button class="second" id="edit">Edit name, signature and avatar</button><button class="second" id="redo">Run setup again</button><button class="second" id="reset">Restart progress</button><p class="hint">Restarting keeps your Journal. Photos stay in this browser on this device. Clearing browser data removes them. Lessons, the Journal and the camera work offline.</p><p class="hint">Designed by Dr. Wael Shoabe • Built with Claude</p><claude-share hidden><button class="second" style="width:100%">Share this app</button></claude-share></div>`)};
+const settings=()=>{const n=Object.keys(st.done).length;pop('Profile',`<div class="stack"><div class="who"><span>${avatar(st.prof.av)}</span><div>${sig()||'<b>No name yet</b>'}</div></div><p>${n} lesson${n==1?'':'s'} finished, ${all().length} drawing${all().length==1?'':'s'} in your Journal.</p><button class="pick" id="unlock" aria-pressed="${!!st.all}"><span style="padding:6px 8px"><b>Unlock every lesson</b><small>${st.all?'On. Draw in any order':'Off. Lessons open one by one'}</small></span></button>${VOICES.male?`<div class="vo" role="group" aria-label="Lesson voice"><b>Lesson voice</b>${[['female','Female'],['male','Male']].map(([k,n])=>`<button data-voice="${k}" aria-pressed="${who()==k}">${n}</button>`).join('')}</div>`:''}<button class="second" data-switch="1">${ic('swap')}Switch path</button><button class="second" id="edit">Edit name, signature and avatar</button><button class="second" id="redo">Run setup again</button><button class="second" id="reset">Restart progress</button><p class="hint">Restarting keeps your Journal. Photos stay in this browser on this device. Clearing browser data removes them. Lessons, the Journal and the camera work offline.</p><p class="hint">Designed by Dr. Wael Shoabe • Built with Claude</p><claude-share hidden><button class="second" style="width:100%">Share this app</button></claude-share></div>`)};
 
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.tab){tab=d.tab;render();scrollTo(0,0)}
@@ -704,10 +708,12 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   if(b.id=='gh'){const g=$('#ghost');g.hidden=!g.hidden;b.setAttribute('aria-pressed',!g.hidden)}
   if(b.id=='edit'){$('#pop').close();setup(true)} if(b.id=='redo'){$('#pop').close();setup()}
   if(b.id=='ask')ask(b); if(b.id=='save')save(b);
+  if(d.voice){st.voice=d.voice;keep();b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x==b));tryVoice();dispatchEvent(new Event('rasma-voice-choice'))}
   if(b.id=='unlock'){st.all=!st.all;keep();render();settings()}
   if(b.id=='reset'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to restart'}else{st.done={};st.at={};st.level='';dirty={};keep();render();$('#pop').close();toast('Progress restarted.')}}
 });
 document.addEventListener('change',e=>{if('photo' in e.target.dataset&&e.target.files[0]){const inPop=e.target.closest('#pop');if(!inPop)shot.lesson=e.target.dataset.lesson||null;photo(e.target.files[0]);e.target.value=''}});
+$('#pop').addEventListener('close',()=>{if(!P)hush()});
 $('#pop').addEventListener('click',e=>{if(e.target==$('#pop')&&!$('#note')&&!$('#crop'))$('#pop').close()});
 
 /* ---------- first-run setup ---------- */
