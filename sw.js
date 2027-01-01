@@ -1,9 +1,9 @@
 // Keeps the whole app on the device so it opens without internet.
 // When online, a newer version downloads in the background and shows at the next opening.
-const CACHE = 'rasma-v7';
+const CACHE = 'rasma-v8';
 // Recorded voices are large and never change under the same name, so they keep their own cache (filled by local.js).
 const VOICES = 'rasma-voice';
-const FILES = ['./', 'index.html', 'local.js', 'advanced.js', 'tips.js', 'voice.js', 'fonts.css', 'manifest.json', 'icon-180.png', 'icon-512.png'];
+const FILES = ['./', 'index.html', 'local.js', 'advanced.js', 'tips.js', 'voice.js', 'celebrate.mp3', 'fonts.css', 'manifest.json', 'icon-180.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE)

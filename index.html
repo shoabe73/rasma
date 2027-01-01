@@ -518,7 +518,14 @@ function voice(){const v=speechSynthesis.getVoices().filter(x=>/^en/i.test(x.lan
 let said=null;
 function speak(){if(!canTalk||st.mute||!P)return;const q=D[P.id][2][P.i],u=new SpeechSynthesisUtterance(`${P.i?'':D[P.id][0]+'. '}Step ${P.i+1}. ${q.t} ${jokeOf(P.id,P.i)}`),v=voice();if(v)u.voice=v;u.lang=v?.lang||'en-US';u.rate={1:.92,2:1.1,.5:.75}[P.speed];said=u;speechSynthesis.speak(u)}
 if(canTalk)speechSynthesis.getVoices();
-document.addEventListener('visibilitychange',()=>{if(document.hidden)hush()});addEventListener('pagehide',hush);
+/* Music and clapping when a lesson is finished. It has its own player, because closing the lesson stops the voice. The voice button silences it too. */
+const cheer=new Audio(),cheerFile=()=>sound('../celebrate.mp3').then(u=>cheerUrl=u);
+let cheerUrl='',cheering=0;
+const calmDown=()=>{cheering++;cheer.pause()};
+async function celebrate(){calmDown();if(st.mute)return;const mine=cheering;try{
+  if(!cheerUrl){cheer.src=SILENCE;cheer.play().catch(()=>{});await cheerFile();if(mine!=cheering)return}
+  cheer.src=cheerUrl;await cheer.play()}catch{}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){hush();calmDown()}});addEventListener('pagehide',()=>{hush();calmDown()});
 
 /* ---------- check: compares the photo's pencil lines with the lesson's lines, on the device ---------- */
 const upto=(id,n)=>`<svg class="art" viewBox="0 0 200 200" aria-hidden="true">${D[id][2].slice(0,n+1).map(q=>q.p.map(p=>`<path d="${p}" stroke-width="${W[q.k]}" ${q.k=='g'?'opacity=".5"':''}/>`).join('')).join('')}</svg>`;
@@ -607,7 +614,7 @@ function startCheck(id,step){shot.lesson=id;shot.check={id,step};noCam?addPhoto(
 /* ---------- lesson player ---------- */
 let P=null,raf=0; const calm=matchMedia('(prefers-reduced-motion:reduce)');
 const PEN='<g id="pen" hidden><path d="M0 0L4-11L26-33L33-26L11-4Z" fill="#ff7d6b" stroke="#2b2d38" stroke-width="1.500"/><path d="M0 0L4-11L11-4Z" fill="#f6dcb4" stroke="#2b2d38" stroke-width="1.500"/><path d="M0 0L1.500-4L4-1.500Z" fill="#2b2d38"/></g>';
-function open(id){P={id,i:0,play:true,speed:1,guides:true,at:0,from:id=='mix'||id=='custom'?0:Math.min(st.at?.[id]||0,D[id][2].length-1)};$('#play').innerHTML=`<div class="ptop"><button id="close" aria-label="Close lesson">${ic('x')}</button><div class="segs" id="segs"></div><button id="talk" aria-pressed="${!st.mute}" aria-label="Voice">${ic(st.mute?'mute':'ear')}</button><button id="guide" aria-pressed="true" aria-label="Show guide lines">${ic('eye')}</button></div><div class="board"><svg class="art" id="board" viewBox="0 0 200 200" role="img" aria-label="${D[id][0]}, being drawn"></svg></div><div class="say" id="say" aria-live="polite"></div><div class="ctl" id="ctl"></div>`;
+function open(id){calmDown();if(!st.mute&&!cheerUrl)cheerFile().catch(()=>{});P={id,i:0,play:true,speed:1,guides:true,at:0,from:id=='mix'||id=='custom'?0:Math.min(st.at?.[id]||0,D[id][2].length-1)};$('#play').innerHTML=`<div class="ptop"><button id="close" aria-label="Close lesson">${ic('x')}</button><div class="segs" id="segs"></div><button id="talk" aria-pressed="${!st.mute}" aria-label="Voice">${ic(st.mute?'mute':'ear')}</button><button id="guide" aria-pressed="true" aria-label="Show guide lines">${ic('eye')}</button></div><div class="board"><svg class="art" id="board" viewBox="0 0 200 200" role="img" aria-label="${D[id][0]}, being drawn"></svg></div><div class="say" id="say" aria-live="polite"></div><div class="ctl" id="ctl"></div>`;
   if(!$('#play').open)$('#play').showModal(); step(P.from)}
 /* Remember the step, so leaving a lesson does not lose the place. */
 const place_=()=>{if(P.id=='mix'||P.id=='custom')return;st.at=st.at||{};if(P.i)st.at[P.id]=P.i;else delete st.at[P.id];try{localStorage.rasma=JSON.stringify(st)}catch{}};
@@ -633,7 +640,7 @@ $('#play').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
   if(id=='speed'){P.speed={1:.5,.5:2,2:1}[P.speed];b.textContent=P.speed+'x';talker.playbackRate=RATE[P.speed];watch()}
   if(id=='next'){if(canTalk)speechSynthesis.resume();if(P.i<D[P.id][2].length-1)step(P.i+1);else finish(P.id)}
 });
-function finish(id){shot.check=null;P.over=1;if(st.at)delete st.at[id];st.done[id]=1;dirty[id]=1;keep();$('#play').close();render();
+function finish(id){shot.check=null;P.over=1;if(st.at)delete st.at[id];st.done[id]=1;dirty[id]=1;keep();$('#play').close();render();celebrate();
   const c=['#ff7d6b','#ffd166','#3fb58f','#8b98f0','#2b3fd6'],conf=calm.matches?'':`<div class="conf" aria-hidden="true">${Array.from({length:36},(_,i)=>`<i style="left:${(Math.random()*98).toFixed(1)}%;background:${c[i%5]};animation-delay:${(Math.random()*.7).toFixed(2)}s;--x:${Math.round(Math.random()*80-40)}px;--r:${Math.round(Math.random()*900-450)}deg"></i>`).join('')}</div>`;
   pop(st.prof.name?`Well done, ${st.prof.name}!`:'Well done!',`${conf}<div class="stack"><p class="yay">${D[id][1]=='skill'?'Skill practised':D[id][1]=='tip'?'Trick learned':'Your '+esc(D[id][0].toLowerCase())+' is done'}</p><div class="sheet" style="width:118px;margin:4px auto 10px">${art(id)}</div><p>${canCheck(id)?`Photograph your page to compare it with the lesson, and keep it in your Journal.`:'Photograph your page and keep it in your Journal.'}</p>${shots()}<button class="second" data-shut>Skip photo</button>${nextCard(tab=='learn'?next():after(id))}</div>`);shot.lesson=id}
 
@@ -713,7 +720,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   if(b.id=='reset'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to restart'}else{st.done={};st.at={};st.level='';dirty={};keep();render();$('#pop').close();toast('Progress restarted.')}}
 });
 document.addEventListener('change',e=>{if('photo' in e.target.dataset&&e.target.files[0]){const inPop=e.target.closest('#pop');if(!inPop)shot.lesson=e.target.dataset.lesson||null;photo(e.target.files[0]);e.target.value=''}});
-$('#pop').addEventListener('close',()=>{if(!P)hush()});
+$('#pop').addEventListener('close',()=>{calmDown();if(!P)hush()});
 $('#pop').addEventListener('click',e=>{if(e.target==$('#pop')&&!$('#note')&&!$('#crop'))$('#pop').close()});
 
 /* ---------- first-run setup ---------- */
