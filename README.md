@@ -7,7 +7,7 @@ A learn-to-draw app for pencil and paper. Lessons are animated, step by step.
 - **Tips & Tricks:** six short lessons that each teach one trick, such as shading or perspective
 - **Journal:** photos of finished drawings
 - **Voice:** each step is read aloud by a recorded, playful voice, female or male (choose it in Profile; female is the default), in easy English with a small joke on most steps. The words and the joke are written on screen, and each word lights up as it is spoken
-- **Celebration:** finishing a lesson plays a short music box tune with soft clapping. The voice button in the lesson silences it too
+- **Celebration:** finishing a lesson plays a short cheerful guitar tune with clapping and a cheer. The voice button in the lesson silences it too
 - **Check:** photograph the page and compare its lines with the lesson, on the device
 - **Mix and Match:** swipe a head, body and legs into one of 512 characters, then learn to draw it
 - **Build your character:** design a face with sliders, then learn to draw it
@@ -26,7 +26,7 @@ python3 -m http.server 8000
 - `advanced.js`: the Advanced lessons (eight realistic drawings, such as a lion, an eagle and an old street), stored in a packed form
 - `tips.js`: the Tips & Tricks lessons, stored in the same packed form
 - `voice.js`: where each step starts in the recordings, its joke, and when each word is spoken. `voice/` holds one sound file per lesson and voice, made with [Qwen3-TTS](https://github.com/QwenLM/Qwen3-TTS) (Apache 2.0). Both are AI voices. If a step's sentence is changed, that step is read by the device's own voice until it is recorded again
-- `celebrate.mp3`: the finished-lesson sound. Original tune played with the FluidR3 GM soundfont (MIT licence); the clapping is "277021 sandermotions applause-2" from Wikimedia Commons (CC0)
+- `celebrate.mp3`: the finished-lesson sound. Original tune played with the FluidR3 GM soundfont (MIT licence); the clapping and cheer are "277021 sandermotions applause-2" (CC0) and "Clapping hurray" (public domain) from Wikimedia Commons
 - `local.js`: keeps progress and photos in the browser when the app runs outside Claude
 - `sw.js`: saves the app on the device so it opens offline
 - `fonts.css`: the fonts, stored inside the file
